@@ -2,7 +2,7 @@
 // Network-first for HTML (updates go live immediately)
 // Stale-while-revalidate for static local assets (instant repeat loads)
 // Never caches /api/* requests, POST requests, or cross-origin calls.
-const VU_CACHE = "vu-shell-v119";
+const VU_CACHE = "vu-shell-v120";
 const VU_CORE = [
   "/",
   "/manifest.webmanifest",

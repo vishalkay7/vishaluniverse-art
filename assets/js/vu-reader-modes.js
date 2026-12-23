@@ -1,9 +1,10 @@
-/* ViSHALUNIVERSE Immersive 3-Mode Reader (v119)
-   Auto-hydrates any article with:
-   1) 30-Sec Glance (instant summary)
-   2) Key Beats (visual scannable cards with jump-to-section)
-   3) Full Read (100% original <article> prose untouched in DOM)
-   Plus: Ambient lighting (Cosmic/Paper/Zen), A-/A+ text scaling, live reading timer & progress bar. */
+/* ViSHALUNIVERSE Immersive Focus Reader & 3-Mode Shell (v120)
+   Auto-hydrates every story & article with:
+   - Minimal Focus Top Bar: ONLY Back and Home buttons (all other widgets faded out)
+   - 30-Sec Glance (instant summary)
+   - Key Beats (scannable cards with jump-to-section; gracefully adapts for fiction stories)
+   - Full Read (100% original <article> prose untouched in DOM for SEO)
+   - Ambient lighting (Cosmic / Paper / Zen), A-/A+ text scaling, live reading timer & progress bar */
 (function () {
   "use strict";
 
@@ -12,6 +13,7 @@
     if (!article || document.getElementById("vu-rm-bar")) return;
 
     var htmlEl = document.documentElement;
+    var wrap = document.querySelector(".wrap") || document.body;
     var subtitleEl = document.querySelector(".subtitle");
     var dataNode = document.getElementById("vu-rm-data");
     var customData = null;
@@ -19,12 +21,34 @@
       try { customData = JSON.parse(dataNode.textContent || "{}"); } catch (e) {}
     }
 
+    // 0. Inject minimal Focus Top Bar: ONLY Back & Home buttons
+    if (!document.getElementById("vu-rm-focus-nav")) {
+      var focusNav = document.createElement("nav");
+      focusNav.id = "vu-rm-focus-nav";
+      focusNav.setAttribute("aria-label", "Reading Navigation");
+      focusNav.innerHTML =
+        '<button type="button" class="vu-rm-nav-btn" id="vu-rm-back-btn">← Back</button>' +
+        '<a class="vu-rm-nav-btn" href="https://vishaluniverse.site/">Home</a>';
+      wrap.insertBefore(focusNav, wrap.firstChild);
+
+      var backBtn = document.getElementById("vu-rm-back-btn");
+      if (backBtn) {
+        backBtn.addEventListener("click", function () {
+          if (window.history.length > 1 && document.referrer && document.referrer.indexOf(location.host) !== -1) {
+            window.history.back();
+          } else {
+            window.location.href = "../";
+          }
+        });
+      }
+    }
+
     // 1. Word count & estimated read time
     var rawText = (article.innerText || article.textContent || "").replace(/\s+/g, " ").trim();
     var totalWords = rawText ? rawText.split(" ").length : 0;
     var totalMins = Math.max(1, Math.round(totalWords / 200));
 
-    // 2. Gather section beats straight from existing <article> headings (no text changed)
+    // 2. Gather section beats straight from existing <article> headings (zero text edits)
     var headings = Array.prototype.slice.call(article.querySelectorAll("h2"));
     var beats = [];
     headings.forEach(function (h, idx) {
@@ -36,9 +60,9 @@
       while (cur && cur.tagName !== "H2") {
         if (cur.tagName === "P") {
           var t = (cur.textContent || "").replace(/\s+/g, " ").trim();
-          if (t.length > 30) {
+          if (t.length > 28) {
             var firstSent = t.match(/^[^.!?।]+[.!?।]/);
-            excerpt = firstSent ? firstSent[0] : (t.slice(0, 155) + (t.length > 155 ? "..." : ""));
+            excerpt = firstSent ? firstSent[0] : (t.slice(0, 150) + (t.length > 150 ? "..." : ""));
             break;
           }
         }
@@ -47,7 +71,31 @@
       beats.push({ id: h.id, title: title, excerpt: excerpt });
     });
 
-    // 3. Build 30-Sec Glance bullets (custom JSON if present, else clean auto-extract)
+    // If a pure story has no <h2> headings, extract 3 gentle scene anchors without touching prose
+    var hasBeats = beats.length > 0;
+    if (!hasBeats) {
+      var paras = Array.prototype.slice.call(article.querySelectorAll("p")).filter(function (p) {
+        return (p.textContent || "").trim().length > 45;
+      });
+      if (paras.length >= 3) {
+        var picks = [0, Math.floor(paras.length / 2), paras.length - 1];
+        picks.forEach(function (pi, idx) {
+          var p = paras[pi];
+          if (!p.id) p.id = "vu-moment-" + (idx + 1);
+          var txt = (p.textContent || "").replace(/\s+/g, " ").trim();
+          var firstSent = txt.match(/^[^.!?।]+[.!?।]/);
+          var label = idx === 0 ? "Opening" : (idx === 1 ? "Turning Point" : "Closing");
+          beats.push({
+            id: p.id,
+            title: label,
+            excerpt: firstSent ? firstSent[0] : (txt.slice(0, 150) + (txt.length > 150 ? "..." : ""))
+          });
+        });
+        hasBeats = true;
+      }
+    }
+
+    // 3. Build 30-Sec Glance summary
     var summaryText = (customData && customData.summary) ||
       (subtitleEl ? subtitleEl.textContent.trim() : "") ||
       (beats[0] ? beats[0].excerpt : rawText.slice(0, 220) + "...");
@@ -70,7 +118,7 @@
     bar.innerHTML =
       '<div class="vu-rm-tabs" role="tablist" aria-label="Reading mode">' +
         '<button type="button" class="vu-rm-tab" role="tab" data-mode="glance" aria-selected="false">⚡ 30s Glance</button>' +
-        '<button type="button" class="vu-rm-tab" role="tab" data-mode="beats" aria-selected="false">◈ Key Beats</button>' +
+        (hasBeats ? '<button type="button" class="vu-rm-tab" role="tab" data-mode="beats" aria-selected="false">◈ Key Beats</button>' : '') +
         '<button type="button" class="vu-rm-tab" role="tab" data-mode="full" aria-selected="true">📖 Full Read</button>' +
       '</div>' +
       '<div class="vu-rm-tools">' +
@@ -96,8 +144,8 @@
         '<p>' + escapeHtml(summaryText) + '</p>' +
         (bulletsHtml ? '<ul class="vu-rm-glance-list">' + bulletsHtml + '</ul>' : '') +
         '<div class="vu-rm-cta-row">' +
-          '<button type="button" class="vu-rm-pill-btn active" data-switch="beats">Scan Key Beats ◈</button>' +
-          '<button type="button" class="vu-rm-pill-btn" data-switch="full">Read Full Story (' + totalMins + ' min) →</button>' +
+          (hasBeats ? '<button type="button" class="vu-rm-pill-btn active" data-switch="beats">Scan Key Beats ◈</button>' : '') +
+          '<button type="button" class="vu-rm-pill-btn" data-switch="full">Read Full Piece (' + totalMins + ' min) →</button>' +
         '</div>' +
       '</div>';
 
@@ -115,7 +163,7 @@
             '<h3>' + escapeHtml(b.title) + '</h3>' +
             (b.excerpt ? '<p>' + escapeHtml(b.excerpt) + '</p>' : '') +
           '</div>' +
-          '<button type="button" class="vu-rm-jump-btn" data-jump="' + escapeHtml(b.id) + '">Jump to section →</button>' +
+          '<button type="button" class="vu-rm-jump-btn" data-jump="' + escapeHtml(b.id) + '">Jump to moment →</button>' +
         '</div>'
       );
     }).join("");
@@ -125,7 +173,6 @@
         '<button type="button" class="vu-rm-pill-btn active" data-switch="full">Switch to Full Immersive Read →</button>' +
       '</div>';
 
-    // Insert right before <article>
     article.parentNode.insertBefore(bar, article);
     article.parentNode.insertBefore(glance, article);
     article.parentNode.insertBefore(beatsEl, article);
@@ -164,7 +211,7 @@
       }
     });
 
-    // 9. Ambient Theme switching (saved locally)
+    // 9. Ambient Theme switching
     var themeBtns = Array.prototype.slice.call(bar.querySelectorAll("[data-theme]"));
     function setTheme(t) {
       if (t !== "cosmic" && t !== "paper" && t !== "zen") t = "cosmic";
@@ -181,8 +228,8 @@
     try { savedTheme = localStorage.getItem("vu_rm_theme") || "cosmic"; } catch (e) {}
     setTheme(savedTheme);
 
-    // 10. Font scaling (saved locally)
-    var fs = 1.03;
+    // 10. Font scaling
+    var fs = 1.04;
     try {
       var savedFs = parseFloat(localStorage.getItem("vu_rm_fs"));
       if (savedFs >= 0.92 && savedFs <= 1.32) fs = savedFs;
