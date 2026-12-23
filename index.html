@@ -222,8 +222,9 @@ html.vu-festive-2026 #vu-santa-gift-btn{display:inline-flex !important}
 
 </style>
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net"/><link rel="dns-prefetch" href="https://raw.githubusercontent.com"/><style id="vu-hide-retired-apps">[data-vu-launch="cozy-paws-3d"],[data-tailored-app="cozy-paws-3d"],[data-app-id="cozy-paws-3d"],a[href*="cozy-paws-3d"]{display:none!important}</style><style id="vu-focus-article-css">
-#vu-spa-focus-nav{position:fixed;top:0;left:0;right:0;z-index:95;display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:rgba(9,14,28,.92);border-bottom:1px solid rgba(56,189,248,.22);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-body.vu-focus-reading #vu-spa-focus-nav{display:flex}
+#vu-spa-focus-nav{position:fixed;top:0;left:0;right:0;z-index:95;display:none;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:9px 14px;background:rgba(9,14,28,.88);border-bottom:1px solid rgba(56,189,248,.22);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:opacity 280ms ease,transform 280ms ease}
+#vu-spa-focus-nav.vu-rm-quiet{opacity:0!important;transform:translateY(-12px)!important;pointer-events:none!important}
+body.vu-focus-reading #vu-spa-focus-nav{display:grid}
 body.vu-focus-reading #site-header,
 body.vu-focus-reading #vu-mobile-dock,
 body.vu-focus-reading #vu-dock-mini-pill,
@@ -244,8 +245,11 @@ body.vu-focus-reading #vu-christmas-fab,
 body.vu-focus-reading #vu-santa-fab,
 body.vu-focus-reading .vu-floating-fab{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity 240ms ease}
 body.vu-focus-reading #view-article .sticky{display:none!important}
-.vu-spa-fbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;min-height:38px;border-radius:9999px;border:1px solid rgba(56,189,248,.32);background:rgba(15,23,42,.9);color:#f1f5f9;font:600 13px/1 system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.vu-spa-center{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+.vu-spa-fbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;min-height:36px;border-radius:9999px;border:1px solid rgba(56,189,248,.3);background:rgba(15,23,42,.92);color:#f1f5f9;font:600 12.5px/1 system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
 .vu-spa-fbtn:hover{border-color:#38bdf8}
+.vu-spa-fico{width:36px;height:36px;padding:0}
+.vu-spa-fwn{color:#f5c542;border-color:rgba(245,197,66,.38);font-size:11.5px;padding:7px 11px}
 </style></head> <body class="font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-100"> <a href="#site-main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-cyan-500 focus:text-slate-950 focus:font-bold">Skip to content</a> <div id="reading-progress" class="telemetry-bar" aria-hidden="true"></div> <canvas id="universe-webgl" aria-hidden="true"></canvas> <header id="site-header" class="fixed top-0 left-0 right-0 z-40 border-b border-cyan-500/15 bg-[#151d2e]/90 backdrop-blur-2xl"> <div class="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2"> <button id="brand-home-btn" type="button" class="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none min-h-[44px] min-w-0 flex-1 md:flex-initial"> <span class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full border border-cyan-400/55 bg-slate-950/90 flex items-center justify-center font-display font-bold text-xs sm:text-sm text-cyan-300 group-hover:border-cyan-300 group-hover:text-white transition">VU</span> <span class="flex flex-col leading-none min-w-0"><span class="vu-brand-title font-display font-bold text-white">V<span class="vu-sun-i" aria-label="i">&#305;<span class="vu-sun-dot" aria-hidden="true"></span></span>SHAL<span class="text-cyan-400">UNIVERSE</span></span><span class="vu-gold-tagline mt-0.5" style="font-size:7px;letter-spacing:.2em">MAGIC FOR EVERY SOUL</span></span> </button> <nav aria-label="Primary App Navigation" class="hidden md:flex items-center gap-1 p-1 rounded-full bg-slate-950/45 border border-white/10"> <button type="button" data-menu-view="home" class="vu-top-nav-pill active">Discover</button> <button type="button" data-menu-view="publications" class="vu-top-nav-pill">Stories</button> <button type="button" data-menu-view="apps" class="vu-top-nav-pill">Apps &amp; Games</button> <button type="button" data-menu-view="spiritual" class="vu-top-nav-pill">Divine</button> </nav> <div class="flex items-center gap-1.5 shrink-0 relative"> <button id="vu-header-mode-btn" type="button" aria-label="Cycle Appearance Mode" title="Tap to switch appearance" class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-cyan-400/50 bg-gradient-to-br from-slate-900/95 via-indigo-950/90 to-slate-950/95 text-lg leading-none text-slate-100 hover:border-amber-300 active:scale-95 transition"> <span id="vu-header-mode-icon" aria-hidden="true">🌌</span> <span class="vu-mode-live-dot" aria-hidden="true"></span> </button> <button id="vu-mode-peek" type="button" aria-label="Tap to switch mode">✨ Tap to switch mode</button> <div id="vu-mode-toast" role="status" aria-live="polite"></div> </div> </div> </header> <div id="vu-mode-iris-wave" aria-hidden="true"></div> <div id="vu-magic-dock" role="toolbar" aria-label="Appearance Modes"> <div id="vu-magic-frags" style="display:flex;align-items:center;gap:6px"></div> <span class="vu-magic-bar" id="vu-magic-bar"><i id="vu-magic-bar-fill"></i></span> </div> <button id="menu-open-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Open Menu" title="Swipe left or tap to open Menu"> <span class="text-[10px] text-cyan-300 leading-none" aria-hidden="true">‹</span> <span class="vu-edge-menu-txt">Menu</span> </button> <div id="vu-header-spacer" class="h-16 shrink-0" aria-hidden="true"></div> <div id="menu-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex justify-end"> <nav aria-label="Main Menu" class="w-full max-w-xs h-full border-l border-cyan-500/20 p-5 flex flex-col justify-between overflow-y-auto shadow-2xl"> <div class="space-y-4"> <div class="flex items-center justify-between"> <div class="flex items-center gap-2"> <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span> <span class="font-display text-xs font-bold tracking-widest uppercase text-cyan-300">Menu</span> </div> <button id="menu-close-btn" type="button" aria-label="Close menu" class="w-9 h-9 rounded-xl border border-slate-700/80 bg-slate-900/70 text-xs font-mono text-slate-300 hover:text-white hover:border-cyan-400/50 transition">✕</button> </div> <button type="button" data-menu-view="about" class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-cyan-400/40 text-left transition group"> <span class="flex items-center gap-3 min-w-0"> <img loading="lazy" decoding="async" src="assets/media/vishal_golekar_dp.jpg" alt="Vishal Golekar" class="w-10 h-10 rounded-full object-cover object-top border-2 border-cyan-400/60 shadow shrink-0"/> <span class="min-w-0 block"> <span class="block text-xs font-semibold text-white group-hover:text-cyan-300 truncate">Vishal Golekar</span> <span class="block text-[10px] text-slate-400 truncate">Author &amp; About →</span> </span> </span> </button> <div class="space-y-1.5"> <button type="button" data-menu-view="home" class="menu-item active w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-transparent text-left text-sm font-medium text-slate-100 hover:bg-white/5 transition"> <span class="flex items-center gap-2.5"><span class="text-base">🏠</span><span>Home</span></span> <span class="text-xs text-slate-500">→</span> </button> <button type="button" data-menu-view="publications" class="menu-item w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-transparent text-left text-sm font-medium text-slate-100 hover:bg-white/5 transition"> <span class="flex items-center gap-2.5"><span class="text-base">📖</span><span>Stories &amp; Articles</span></span> <span class="text-xs text-slate-500">→</span> </button> <button type="button" data-menu-view="services" class="menu-item w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-transparent text-left text-sm font-medium text-slate-100 hover:bg-white/5 transition"> <span class="flex items-center gap-2.5"><span class="text-base">★</span><span>Services</span></span> <span class="text-xs text-slate-500">→</span> </button> <button type="button" data-menu-view="legal" class="menu-item w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-transparent text-left text-sm font-medium text-slate-100 hover:bg-white/5 transition"> <span class="flex items-center gap-2.5"><span class="text-base">⚖️</span><span>Legal &amp; Contact</span></span> <span class="text-xs text-slate-500">→</span> </button> </div> <div class="pt-3 border-t border-white/10"> <div class="px-2 pb-1.5 text-[10px] font-mono uppercase tracking-widest text-slate-400">Languages</div> <div id="menu-lang-links" class="space-y-1"></div> </div> </div> <div class="pt-3 border-t border-white/10 space-y-2.5"> <button id="zen-audio-btn" type="button" title="Toggle Relaxing Ambient Sound" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700/80 bg-slate-900/75 text-xs font-mono text-slate-200 hover:border-cyan-400/50 hover:text-cyan-200 transition flex items-center justify-between"> <span>♫ Zen: Off</span> <span class="text-[10px] text-slate-400">Ambient</span> </button> <div class="text-[11px] text-slate-500 flex items-center justify-between"> <span>VishalUniverse</span> <span>v37</span> </div> </div> <p class="text-[10px] leading-snug text-slate-400/90 px-2.5 py-1.5 mt-2 rounded-xl border border-white/5 bg-white/[0.03]">Note: This site is actively evolving, so brief lag may occur occasionally. Thank you for your patience.</p> </nav> </div> <main id="site-main" class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-10 min-h-[calc(100vh-10rem)]"> <div class="flex justify-center"> <button id="vu-appearance-nudge" type="button" onclick="document.getElementById('vu-header-mode-btn')?.click()"> <span class="vu-nudge-dot" aria-hidden="true"></span> <span>Try <strong>Reader Mode</strong> · tap top-right icon</span> </button> </div> <script> (function(){
         var el = document.getElementById('vu-appearance-nudge');
         if (!el) return;
@@ -3317,19 +3321,22 @@ body:not(.vu-allow-magic-dock) #vu-magic-dock.open{
   else bind();
 })();
 </script>
-<nav id="vu-spa-focus-nav" aria-label="Reading Navigation"><button type="button" class="vu-spa-fbtn" id="vu-spa-back-btn">← Back</button><button type="button" class="vu-spa-fbtn" id="vu-spa-home-btn">Home</button></nav>
+<nav id="vu-spa-focus-nav" aria-label="Reading Navigation"><button type="button" class="vu-spa-fbtn" id="vu-spa-back-btn">← Back</button><div class="vu-spa-center"><button type="button" class="vu-spa-fbtn vu-spa-fico" id="vu-spa-search-btn" aria-label="Search stories, articles, and apps" title="Search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></button><a class="vu-spa-fbtn vu-spa-fwn" href="whats-new/">✦ What's New</a></div><button type="button" class="vu-spa-fbtn" id="vu-spa-home-btn">Home</button></nav>
 <script id="vu-focus-article-js">
 (function(){
   var artView = document.getElementById("view-article");
-  if (!artView) return;
+  var nav = document.getElementById("vu-spa-focus-nav");
+  if (!artView || !nav) return;
   function sync(){
     var active = !artView.classList.contains("hidden");
     document.body.classList.toggle("vu-focus-reading", active);
+    if (active) nav.classList.remove("vu-rm-quiet");
   }
   new MutationObserver(sync).observe(artView, { attributes: true, attributeFilter: ["class"] });
   sync();
   var b = document.getElementById("vu-spa-back-btn");
   var h = document.getElementById("vu-spa-home-btn");
+  var s = document.getElementById("vu-spa-search-btn");
   if (b) b.addEventListener("click", function(){
     var orig = document.getElementById("back-to-pubs");
     if (orig) orig.click();
@@ -3340,5 +3347,21 @@ body:not(.vu-allow-magic-dock) #vu-magic-dock.open{
     if (hb) hb.click();
     else window.location.href = "/";
   });
+  if (s) s.addEventListener("click", function(){
+    var trigger = document.getElementById("vu-search-open") || document.querySelector("[data-vu-search-open]");
+    if (trigger) trigger.click();
+    else {
+      var e = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true });
+      document.dispatchEvent(e);
+    }
+  });
+  var lastY = 0;
+  window.addEventListener("scroll", function(){
+    if (!document.body.classList.contains("vu-focus-reading")) return;
+    var y = window.scrollY || 0;
+    if (y > 120 && y > lastY + 4) nav.classList.add("vu-rm-quiet");
+    else if (y < lastY - 4 || y <= 100) nav.classList.remove("vu-rm-quiet");
+    lastY = y;
+  }, { passive: true });
 })();
 </script></body> </html> 

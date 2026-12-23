@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040712" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>LUMORA — Ultra-Tech Mixed Reality | VishalUniverse.site</title>
+  <style>
+    :root { --bg:#040712; --glass:rgba(8,13,28,0.48); --strong:rgba(9,13,28,0.93); --bd:rgba(130,230,255,0.2); --ac:#6f5cff; --ac2:#00f0d8; --gold:#ffd166; --tx:#f4f8ff; --mu:rgba(225,238,255,0.72); --st:env(safe-area-inset-top,10px); --sb:env(safe-area-inset-bottom,12px); }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+    html,body { margin:0; padding:0; width:100%; height:100dvh; overflow:hidden; background:var(--bg); color:var(--tx); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; overscroll-behavior:none; touch-action:none; }
+    .hidden { display:none !important; }
+    #app-stage { position:relative; width:100%; height:100dvh; overflow:hidden; background:#040712; }
+    #camera-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; transition:opacity .35s; }
+    #camera-video.mirrored { transform:scaleX(-1); }
+    #game-canvas { position:absolute; inset:0; width:100%; height:100%; z-index:2; touch-action:none; }
+    .filter-prism #camera-video { filter:hue-rotate(15deg) saturate(1.24); }
+    .filter-neon #camera-video { filter:contrast(1.16) saturate(1.32) brightness(.92); }
+    .filter-gold #camera-video { filter:sepia(.2) saturate(1.25) brightness(1.03); }
+
+    #top-hud { position:fixed; top:max(12px,var(--st)); left:14px; right:14px; z-index:10; display:flex; justify-content:space-between; align-items:center; pointer-events:none; }
+    .pill { pointer-events:auto; display:inline-flex; align-items:center; gap:7px; padding:6px 11px; background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--bd); border-radius:999px; font-size:12px; font-weight:700; box-shadow:0 4px 20px rgba(0,0,0,.28); }
+    .logo-wrap { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg,var(--ac),var(--ac2)); overflow:hidden; }
+    .logo-wrap img { width:100%; height:100%; object-fit:cover; }
+    .brain-dot { width:6px; height:6px; border-radius:50%; background:var(--gold); box-shadow:0 0 8px var(--gold); animation:pDot 1.6s infinite; }
+    .brain-dot.ready { background:var(--ac2); box-shadow:0 0 8px var(--ac2); animation:none; }
+    @keyframes pDot { 0%,100%{opacity:.45} 50%{opacity:1} }
+    .energy-val { color:var(--gold); font-variant-numeric:tabular-nums; }
+    .combo-tag { color:#00f0d8; font-size:10.5px; display:none; }
+    .combo-tag.active { display:inline; }
+
+    #whisper-line { position:fixed; top:calc(max(12px,var(--st)) + 44px); left:50%; transform:translateX(-50%); max-width:min(88vw,350px); z-index:9; padding:6px 14px; border-radius:16px; background:rgba(7,12,26,.52); backdrop-filter:blur(12px); border:1px solid rgba(0,240,216,.22); font-size:11.5px; line-height:1.35; color:#eef8ff; text-align:center; opacity:0; transition:opacity .4s; cursor:pointer; }
+    #whisper-line.show { opacity:1; }
+    #sandbox-note { position:fixed; bottom:calc(max(16px,var(--sb)) + 76px); left:50%; transform:translateX(-50%); z-index:9; padding:5px 12px; border-radius:999px; background:rgba(10,16,32,.72); border:1px solid rgba(255,209,102,.35); font-size:10px; color:#ffe7a8; white-space:nowrap; cursor:pointer; }
+
+    #bottom-bar { position:fixed; bottom:max(14px,var(--sb)); left:50%; transform:translateX(-50%); width:min(88vw,340px); z-index:10; display:flex; align-items:center; justify-content:space-between; padding:6px 12px; border-radius:999px; background:var(--glass); backdrop-filter:blur(18px); border:1px solid var(--bd); box-shadow:0 10px 30px rgba(0,0,0,.42); }
+    .nav-btn { width:42px; height:42px; border-radius:50%; border:none; background:rgba(255,255,255,.06); color:#fff; display:grid; place-items:center; cursor:pointer; transition:transform .14s; }
+    .nav-btn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .nav-btn:active { transform:scale(.88); }
+
+    .rec-wrap { position:relative; width:58px; height:58px; display:grid; place-items:center; margin:-8px 2px; }
+    .rec-ring { position:absolute; inset:0; width:58px; height:58px; transform:rotate(-90deg); pointer-events:none; }
+    .rec-ring-bg { fill:none; stroke:rgba(255,255,255,.22); stroke-width:3.5; }
+    .rec-ring-progress { fill:none; stroke:#ff476f; stroke-width:4; stroke-linecap:round; stroke-dasharray:157; stroke-dashoffset:157; transition:stroke-dashoffset .1s linear; }
+    #btn-record { width:46px; height:46px; border-radius:50%; border:2px solid rgba(255,255,255,.9); background:radial-gradient(circle at 30% 30%,#ff6b8b,#e82552); box-shadow:0 0 18px rgba(255,71,111,.5); cursor:pointer; display:grid; place-items:center; position:relative; z-index:2; }
+    #btn-record .rec-inner { width:16px; height:16px; border-radius:50%; background:#fff; transition:all .2s; }
+    #btn-record.recording .rec-inner { width:14px; height:14px; border-radius:4px; }
+    .rec-timer-tag { position:absolute; top:-20px; left:50%; transform:translateX(-50%); background:rgba(232,37,82,.92); color:#fff; font-size:9.5px; font-weight:800; padding:2px 6px; border-radius:999px; display:none; }
+    .rec-timer-tag.show { display:block; }
+
+    #btn-assemble {
+      position:fixed; bottom:calc(max(14px,var(--sb)) + 68px); right:14px; z-index:11;
+      padding:7px 12px; border-radius:999px; border:1px solid rgba(0,240,216,.55);
+      background:rgba(6,14,32,.72); backdrop-filter:blur(12px); color:#7df9ff;
+      font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+      cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.4),0 0 14px rgba(0,240,216,.22);
+    }
+    #btn-assemble:active { transform:scale(.93); }
+    #credit-corner { position:fixed; bottom:3px; right:10px; z-index:8; font-size:8.5px; color:rgba(255,255,255,.42); pointer-events:none; }
+
+    .overlay { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:20px; background:radial-gradient(circle at 50% 25%,#1b174d 0%,#070c1e 60%,#040712 100%); text-align:center; overflow-y:auto; }
+    .card { width:min(92vw,390px); background:rgba(13,19,42,.78); border:1px solid rgba(130,230,255,.2); border-radius:26px; padding:24px 20px; backdrop-filter:blur(22px); box-shadow:0 24px 60px rgba(0,0,0,.58); display:flex; flex-direction:column; align-items:center; gap:12px; }
+    .orb { width:72px; height:72px; border-radius:22px; background:linear-gradient(135deg,var(--ac),var(--ac2)); display:grid; place-items:center; box-shadow:0 0 32px rgba(0,240,216,.45); overflow:hidden; }
+    .orb img { width:100%; height:100%; object-fit:cover; }
+    .hero-title { font-size:27px; font-weight:900; letter-spacing:.14em; margin:0; background:linear-gradient(90deg,#fff,#7df9ff,#ffd166); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .load-track { width:100%; height:5px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; }
+    .load-fill { height:100%; width:15%; border-radius:99px; background:linear-gradient(90deg,var(--ac),var(--ac2),var(--gold)); transition:width .22s; }
+    .privacy-box { width:100%; background:rgba(255,255,255,.05); border:1px solid rgba(0,240,216,.24); border-radius:14px; padding:10px 12px; font-size:10.5px; line-height:1.45; color:#dbe7ff; text-align:left; }
+    .safety { font-size:10.5px; color:var(--gold); margin-top:4px; display:block; font-weight:600; }
+    .pbtn { width:100%; padding:13px 16px; border-radius:15px; border:none; background:linear-gradient(135deg,var(--ac),#00d4c0); color:#fff; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 10px 26px rgba(111,92,255,.45); }
+    .pbtn:disabled { opacity:.5; }
+    .gbtn { width:100%; padding:11px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.07); color:#eaf0ff; font-size:13px; font-weight:600; cursor:pointer; }
+
+    .sheet-bd { position:fixed; inset:0; z-index:40; background:rgba(4,6,16,.72); backdrop-filter:blur(8px); display:flex; align-items:flex-end; justify-content:center; padding:12px; padding-bottom:max(14px,var(--sb)); }
+    .sheet { width:min(96vw,420px); max-height:82dvh; overflow-y:auto; background:var(--strong); border:1px solid rgba(130,230,255,.2); border-radius:24px; padding:17px; box-shadow:0 20px 60px rgba(0,0,0,.6); display:flex; flex-direction:column; gap:11px; }
+    .sh-hd { display:flex; align-items:center; justify-content:space-between; }
+    .close-pill { width:32px; height:32px; border-radius:50%; border:1px solid var(--bd); background:rgba(255,255,255,.08); color:#fff; cursor:pointer; }
+    .lang-pills { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:rgba(255,255,255,.06); padding:4px; border-radius:13px; }
+    .lang-pill { padding:8px 6px; border-radius:9px; border:none; background:transparent; color:var(--mu); font-size:12px; font-weight:700; cursor:pointer; }
+    .lang-pill.active { background:linear-gradient(135deg,var(--ac),var(--ac2)); color:#fff; }
+    .worlds-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:9px; }
+    .wcard { padding:11px; border-radius:16px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); text-align:left; color:#fff; cursor:pointer; display:flex; flex-direction:column; gap:3px; }
+    .wcard.active { border-color:var(--ac2); background:rgba(0,240,216,.15); }
+    .wcard.locked { opacity:.58; }
+    .chip-row { display:flex; flex-wrap:wrap; gap:7px; }
+    .chip { padding:7px 11px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.07); color:#fff; font-size:11px; font-weight:600; cursor:pointer; }
+    .chip.active { background:linear-gradient(135deg,var(--ac),var(--ac2)); border-color:transparent; }
+    .mrow { display:flex; align-items:center; justify-content:space-between; padding:11px 13px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); font-size:12.5px; font-weight:600; color:#fff; cursor:pointer; }
+    #export-video { width:100%; max-height:46dvh; border-radius:16px; background:#000; object-fit:contain; border:1px solid rgba(255,255,255,.18); }
+    .exp-act { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .upi-qr { width:146px; height:146px; margin:0 auto; border-radius:16px; background:#fff; padding:8px; display:grid; place-items:center; overflow:hidden; }
+    .upi-qr img { width:100%; height:100%; object-fit:contain; }
+    .upi-pill { display:flex; align-items:center; justify-content:space-between; padding:9px 13px; border-radius:13px; background:rgba(255,255,255,.08); border:1px dashed rgba(255,255,255,.28); font-size:12px; font-weight:700; }
+    #toast { position:fixed; top:14%; left:50%; transform:translateX(-50%) translateY(-8px); z-index:90; padding:7px 15px; border-radius:999px; background:rgba(10,16,38,.92); border:1px solid var(--ac2); color:#fff; font-size:11.5px; font-weight:700; opacity:0; pointer-events:none; transition:all .25s; }
+    #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    #veil-screen { backdrop-filter:blur(22px); background:rgba(4,7,18,.95); z-index:999; }
+  </style>
+</head>
+<body>
+  <div id="veil-screen" class="overlay hidden"><div class="card"><div class="orb" id="veil-orb"></div><h2 style="margin:0;font-size:20px;">VishalUniverse.site</h2><p id="veil-desc" style="margin:0;font-size:13px;color:var(--mu);">This magical experience is exclusively for VishalUniverse.site</p><a id="veil-cta" href="https://vishaluniverse.site" class="pbtn" style="text-decoration:none;display:inline-block;">Visit VishalUniverse.site</a></div></div>
+
+  <div id="splash-screen" class="overlay"><div class="card">
+    <div class="orb" id="splash-logo"></div>
+    <h1 class="hero-title">LUMORA</h1>
+    <p style="margin:-6px 0 0;font-size:12.5px;color:var(--mu);" data-i18n="tagline">Ultra-tech magic woven into your real world</p>
+    <div class="load-track"><div class="load-fill" id="load-fill"></div></div>
+    <div id="load-status" style="font-size:11px;color:var(--ac2);font-weight:600;">Initializing Quantum Lens...</div>
+    <div class="privacy-box"><span data-i18n="privacyText"><strong>Privacy First:</strong> Nothing is recorded or stored by us. Your camera, identity, and data stay only with you on your device. Recording happens only when YOU tap record, and it saves only on your phone. This app is created for pure fun, immersive experience, and entertainment.</span><span class="safety" data-i18n="safetyText">Play in a safe, open space. Be aware of your surroundings.</span></div>
+    <button id="btn-enter" class="pbtn" disabled data-i18n="enterMagic">Enter Dimension ✨</button>
+    <div style="font-size:10px;color:rgba(255,255,255,.45);">© Vishal Golekar | VishalUniverse.site</div>
+  </div></div>
+
+  <div id="perm-screen" class="overlay hidden"><div class="card">
+    <div style="font-size:40px;line-height:1;">🛸🤖</div>
+    <h2 style="margin:0;font-size:19px;" data-i18n="camTitle">Open Your Reality Portal</h2>
+    <p style="margin:0;font-size:12px;color:var(--mu);line-height:1.5;" data-i18n="camExplain"><b>World Lens (Back Camera):</b> Hover-bots scan your real desk, aliens peek from shadows, and holo-creatures swim through your room.<br><br><b>Hero Lens (Front Camera):</b> Use your hands &amp; eyes to fire psychic beams, raise shields, and summon wings.<br><br>100% on-device. Zero frames leave your phone.</p>
+    <button id="btn-allow-cam" class="pbtn" data-i18n="enableCam">Launch Mixed Reality</button>
+    <button id="btn-demo-mode" class="gbtn" data-i18n="demoMode">Holo-Dimension Preview (No Camera)</button>
+  </div></div>
+
+  <div id="app-stage" class="filter-glow">
+    <video id="camera-video" autoplay playsinline muted></video>
+    <canvas id="game-canvas"></canvas>
+    <div id="top-hud">
+      <div class="pill" id="btn-brain-info"><div class="logo-wrap" id="hud-logo"></div><span style="font-size:11px;font-weight:800;letter-spacing:.08em;">LUMORA</span><span class="brain-dot" id="brain-dot"></span></div>
+      <div class="pill"><span>⚡ <span class="energy-val" id="energy-display">0</span></span><span class="combo-tag" id="combo-tag">x2</span></div>
+    </div>
+    <div id="whisper-line" class="show">Tap, swipe, or aim center reticle at bots &amp; aliens</div>
+    <div id="sandbox-note" class="hidden">📷 Preview sandbox blocks camera · Download to test live cam</div>
+    <div id="bottom-bar">
+      <button class="nav-btn" id="btn-flip" aria-label="Flip Camera"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
+      <button class="nav-btn" id="btn-worlds" aria-label="Dimensions"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18"/><path d="M12.5 3a17 17 0 0 1 0 18"/></svg></button>
+      <div class="rec-wrap"><div class="rec-timer-tag" id="rec-timer">45s</div><svg class="rec-ring" viewBox="0 0 58 58"><circle class="rec-ring-bg" cx="29" cy="29" r="25"/><circle class="rec-ring-progress" id="rec-ring-progress" cx="29" cy="29" r="25"/></svg><button id="btn-record" aria-label="Record"><span class="rec-inner"></span></button></div>
+      <button class="nav-btn" id="btn-power" aria-label="Power"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
+      <button class="nav-btn" id="btn-menu" aria-label="Menu"><svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+    </div>
+    <button id="btn-assemble" type="button">⌘ Assemble</button>
+    <div id="credit-corner">© Vishal Golekar | VishalUniverse.site</div>
+  </div>
+
+  <div id="sheet-worlds" class="sheet-bd hidden"><div class="sheet">
+    <div class="sh-hd"><h3 style="margin:0;font-size:15.5px;" data-i18n="chooseRealm">✨ Dimensions &amp; Tech Powers</h3><button class="close-pill" data-close="sheet-worlds">✕</button></div>
+    <div class="worlds-grid" id="worlds-grid"></div>
+    <div style="font-size:12px;font-weight:700;color:var(--ac2);" data-i18n="elementPower">Quantum Power</div><div class="chip-row" id="powers-row"></div>
+    <div style="font-size:12px;font-weight:700;color:var(--gold);" data-i18n="lensFilter">Lens Filter</div><div class="chip-row" id="filters-row"></div>
+  </div></div>
+
+  <div id="sheet-menu" class="sheet-bd hidden"><div class="sheet">
+    <div class="sh-hd"><h3 style="margin:0;font-size:15.5px;" data-i18n="menuTitle">🛸 LUMORA Core</h3><button class="close-pill" data-close="sheet-menu">✕</button></div>
+    <div class="lang-pills"><button class="lang-pill active" data-lang="en">English</button><button class="lang-pill" data-lang="mr">मराठी</button><button class="lang-pill" data-lang="hi">हिन्दी</button></div>
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ac2);padding:2px 4px;"><span id="brain-label">Magic Brain: Awakening...</span><span id="superpower-label" style="color:var(--gold);">⚡ Chrono Weaver</span></div>
+    <div class="chip-row" id="mood-row"><button class="chip active" data-mood="wonder">✨ Wonder</button><button class="chip" data-mood="playful">🛸 Playful</button><button class="chip" data-mood="calm">🌙 Serene</button><button class="chip" data-mood="heroic">⚡ Heroic</button></div>
+    <div class="mrow" id="toggle-sound"><span data-i18n="soundFx">🔊 Sci-Fi &amp; Magic Synth</span><span id="sound-state" style="color:var(--ac2);">ON</span></div>
+    <div class="mrow" id="toggle-mic"><span data-i18n="windMic">🌬️ Breath Wind Pulse (Mic)</span><span id="mic-state" style="color:var(--mu);">OFF</span></div>
+    <div class="mrow" id="btn-ask-spirit"><span data-i18n="askSpirit">🔮 New Encounter Mission</span><span>→</span></div>
+    <div class="mrow" id="btn-switch-demo"><span data-i18n="toggleCameraDemo">📷 Camera / Holo-Mode</span><span id="cam-state" style="color:var(--ac2);">LIVE</span></div>
+    <div class="mrow" id="btn-open-support" style="border-color:rgba(255,209,102,.35);background:rgba(255,209,102,.08);"><span data-i18n="supportBtn">☕ Support Vishal Golekar</span><span>💛</span></div>
+    <div class="privacy-box"><span data-i18n="privacyText"><strong>Privacy First:</strong> Nothing is recorded or stored by us. Your camera, identity, and data stay only with you on your device. Recording happens only when YOU tap record, and it saves only on your phone.</span><span class="safety" data-i18n="safetyText">Play in a safe, open space. Be aware of your surroundings.</span></div>
+    <div style="text-align:center;font-size:10px;color:var(--mu);">© Vishal Golekar | VishalUniverse.site · Lv.<span id="menu-level">1</span></div>
+  </div></div>
+
+  <div id="sheet-export" class="sheet-bd hidden"><div class="sheet">
+    <div class="sh-hd"><h3 style="margin:0;font-size:15.5px;" data-i18n="exportTitle">🎬 Your Dimension Capture</h3><button class="close-pill" data-close="sheet-export">✕</button></div>
+    <video id="export-video" controls playsinline loop></video>
+    <div class="chip-row" id="export-speed-row"><button class="chip active" data-speed="1">1.0x</button><button class="chip" data-speed="1.25">1.25x</button><button class="chip" data-speed="0.75">0.75x</button></div>
+    <div class="exp-act"><button class="gbtn" id="btn-rerecord" data-i18n="reRecord">🔄 Re-record</button><button class="pbtn" id="btn-download-rec" data-i18n="savePhone">⬇️ Save Video</button></div>
+    <button class="gbtn" id="btn-share-rec" data-i18n="shareVideo">📤 Share</button>
+    <button class="mrow" id="btn-export-support" style="justify-content:center;border-color:rgba(255,209,102,.3);"><span data-i18n="supportBtn">☕ Loved this magic? Support Vishal</span></button>
+    <div style="font-size:10px;text-align:center;color:var(--mu);" data-i18n="localSaveNote">Saved 100% locally on your phone.</div>
+  </div></div>
+
+  <div id="sheet-support" class="sheet-bd hidden"><div class="sheet" style="text-align:center;">
+    <div class="sh-hd"><h3 style="margin:0;font-size:15.5px;">☕ Support Creator</h3><button class="close-pill" data-close="sheet-support">✕</button></div>
+    <p style="margin:0;font-size:13px;color:#edf2ff;" data-i18n="supportText">Loved this magic? Support Vishal Golekar to create more free experiences</p>
+    <div class="upi-qr" id="upi-qr-box"></div>
+    <div class="upi-pill"><span id="upi-id-text">vrajalwaysbest@okhdfcbank</span><button class="chip active" id="btn-copy-upi" data-i18n="copyUpi">Copy UPI</button></div>
+    <a id="btn-pay-upi" href="#" class="pbtn" style="text-decoration:none;display:block;" data-i18n="payUpiApp">⚡ Pay via UPI App</a>
+  </div></div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    const CONFIG = { APP_NAME:'LUMORA', BRAND:'VishalUniverse.site', LOGO_URL:'../../assets/media/vishaluniverse_logo.png', UPI_ID:'vrajalwaysbest@okhdfcbank', UPI_QR:'[UPI_QR_IMAGE_URL]', RECORD_MAX_SEC:45 };
+    const _d = a => a.map(c => String.fromCharCode(c)).join('');
+    const _H = ['vishaluniversal.pages.dev', _d([118,105,115,104,97,108,117,110,105,118,101,114,115,101,46,115,105,116,101]), _d([108,111,99,97,108,104,111,115,116]), _d([49,50,55,46,48,46,48,46,49]), _d([91,58,58,49,93])];
+    const _K = [118,105,115,104,97,108,117,110,105,118,101,114,115,101];
+    const _S = [_d([103,111,111,103,108,101,117,115,101,114,99,111,110,116,101,110,116]), _d([117,115,101,114,99,111,110,116,101,110,116,46,103,111,111,103]), _d([115,116,97,99,107,98,108,105,116,122]), _d([99,111,100,101,112,101,110])];
+
+    function _checkOrigin() {
+      try {
+        const p = location.protocol, h = (location.hostname || '').toLowerCase(), href = location.href || '';
+        if (window.self !== window.top && (href.startsWith('about:srcdoc') || p === 'blob:' || _S.some(s => h.includes(s)))) return true;
+        if (p === 'file:' || !h) return false;
+        return _H.some(a => h === a || h.endsWith('.' + _H[0]));
+      } catch { return false; }
+    }
+    function _lock(msg, cta) { document.getElementById('veil-desc').textContent = msg; document.getElementById('veil-cta').classList.toggle('hidden', !cta); document.getElementById('veil-screen').classList.remove('hidden'); }
+    if (!_checkOrigin()) { _lock('This magical experience is exclusively for VishalUniverse.site', true); throw new Error('EX'); }
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('dragstart', e => e.preventDefault());
+    document.addEventListener('keydown', e => { if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && 'IJC'.includes(e.key.toUpperCase())) || (e.ctrlKey && e.key.toUpperCase() === 'U')) e.preventDefault(); });
+
+    const I18N = {
+      en: { tagline:'Ultra-tech magic woven into your real world', privacyText:'<strong>Privacy First:</strong> Nothing is recorded or stored by us. Your camera, identity, and data stay only with you on your device. Recording happens only when YOU tap record, and it saves only on your phone. This app is created for pure fun, immersive experience, and entertainment.', safetyText:'Play in a safe, open space. Be aware of your surroundings.', enterMagic:'Enter Dimension ✨', camTitle:'Open Your Reality Portal', camExplain:'<b>World Lens (Back Camera):</b> Hover-bots scan your real desk, aliens peek from shadows, and holo-creatures swim through your room.<br><br><b>Hero Lens (Front Camera):</b> Use your hands &amp; eyes to fire psychic beams, raise shields, and summon wings.<br><br>100% on-device. Zero frames leave your phone.', enableCam:'Launch Mixed Reality', demoMode:'Holo-Dimension Preview (No Camera)', chooseRealm:'✨ Dimensions &amp; Tech Powers', elementPower:'Quantum Power', lensFilter:'Lens Filter', menuTitle:'🛸 LUMORA Core', soundFx:'🔊 Sci-Fi &amp; Magic Synth', windMic:'🌬️ Breath Wind Pulse (Mic)', askSpirit:'🔮 New Encounter Mission', toggleCameraDemo:'📷 Camera / Holo-Mode', supportBtn:'☕ Support Vishal Golekar', exportTitle:'🎬 Your Dimension Capture', reRecord:'🔄 Re-record', savePhone:'⬇️ Save Video', shareVideo:'📤 Share', localSaveNote:'Saved 100% locally on your phone.', supportText:'Loved this magic? Support Vishal Golekar to create more free experiences', copyUpi:'Copy UPI', payUpiApp:'⚡ Pay via UPI App', brainAwake:'Magic Brain: Awakening...', brainReady:'Magic Brain: Ready ✨', brainCore:'Magic Brain: Quantum Core ✨', veilPause:'Magic Veil Active — Close developer tools to continue.' },
+      mr: { tagline:'खऱ्या जगात अल्ट्रा-टेक जादू अनुभवा', privacyText:'<strong>गोपनीयता प्रथम:</strong> आम्ही काहीही सेव्ह करत नाही. तुमचा कॅमेरा आणि डेटा फक्त तुमच्या फोनवर राहतो.', safetyText:'सुरक्षित, मोकळ्या जागेत खेळा.', enterMagic:'दालन उघडा ✨', camTitle:'खऱ्या जगाचे पोर्टल उघडा', camExplain:'<b>वर्ल्ड लेन्स (मागील कॅमेरा):</b> रोबोट बॉट्स खोली स्कॅन करतात आणि परग्रही जीव तुमच्याभोवती तरंगतात.<br><br><b>हिरो लेन्स (पुढील कॅमेरा):</b> हात आणि डोळ्यांच्या नजरेने लेझर, ढाल आणि पंख जागवा.', enableCam:'मिक्स्ड रिअ‍ॅलिटी सुरू करा', demoMode:'होलो-डायमेन्शन (कॅमेराशिवाय)', chooseRealm:'✨ विश्व आणि शक्ती', elementPower:'क्वांटम शक्ती', lensFilter:'फिल्टर', menuTitle:'🛸 लुमोरा कोर', soundFx:'🔊 साय-फाय नाद', windMic:'🌬️ श्वासाने वारा (माइक)', askSpirit:'🔮 नवीन मोहीम', toggleCameraDemo:'📷 कॅमेरा / होलो-मोड', supportBtn:'☕ विशाल गोलेकर यांना सपोर्ट करा', exportTitle:'🎬 तुमचा व्हिडिओ', reRecord:'🔄 पुन्हा', savePhone:'⬇️ सेव्ह करा', shareVideo:'📤 शेअर करा', localSaveNote:'फक्त तुमच्या फोनवर सेव्ह झाले.', supportText:'ही जादू आवडली? विशाल गोलेकर यांना सपोर्ट करा', copyUpi:'UPI कॉपी', payUpiApp:'⚡ UPI अ‍ॅपने पे करा', brainAwake:'मॅजिक ब्रेन: जागत आहे...', brainReady:'मॅजिक ब्रेन: सज्ज ✨', brainCore:'मॅजिक ब्रेन: क्वांटम कोर ✨', veilPause:'डेव्हलपर टूल्स बंद करा.' },
+      hi: { tagline:'अपनी असली दुनिया में अल्ट्रा-टेक जादू देखें', privacyText:'<strong>गोपनीयता सर्वोपरि:</strong> हम कुछ भी स्टोर नहीं करते। आपका कैमरा और डेटा केवल आपके डिवाइस पर रहता है।', safetyText:'सुरक्षित, खुली जगह में खेलें।', enterMagic:'डायमेंशन खोलें ✨', camTitle:'असली दुनिया का पोर्टल खोलें', camExplain:'<b>वर्ल्ड लेंस (बैक कैमरा):</b> रोबोट ड्रोन कमरे को स्कैन करते हैं और एलियन व होलो-जीव आपके आसपास तैरते हैं।<br><br><b>हीरो लेंस (फ्रंट कैमरा):</b> हाथों और आंखों से लेज़र, शील्ड और दिव्य पंख जगाएं।', enableCam:'मिक्स्ड रियलिटी शुरू करें', demoMode:'होलो-डायमेंशन (बिना कैमरा)', chooseRealm:'✨ डायमेंशन और शक्तियाँ', elementPower:'क्वांटम शक्ति', lensFilter:'फ़िल्टर', menuTitle:'🛸 लुमोरा कोर', soundFx:'🔊 साई-फाई सिंथ', windMic:'🌬️ सांस से हवा (माइक)', askSpirit:'🔮 नया मिशन', toggleCameraDemo:'📷 कैमरा / होलो-मोड', supportBtn:'☕ विशाल गोलेकर को सपोर्ट करें', exportTitle:'🎬 आपका वीडियो', reRecord:'🔄 फिर से', savePhone:'⬇️ सेव करें', shareVideo:'📤 शेयर करें', localSaveNote:'100% आपके फोन पर सेव।', supportText:'यह जादू पसंद आया? विशाल गोलेकर को सपोर्ट करें', copyUpi:'UPI कॉपी', payUpiApp:'⚡ UPI ऐप से पे करें', brainAwake:'मैजिक ब्रेन: जाग रहा है...', brainReady:'मैजिक ब्रेन: तैयार ✨', brainCore:'मैजिक ब्रेन: क्वांटम कोर ✨', veilPause:'डेवलपर टूल्स बंद करें।' }
+    };
+
+    const WORLDS = [
+      { id:'cyber', emoji:'🛸', name:'Quantum Nexus', nameMr:'क्वांटम विश्व', nameHi:'क्वांटम नेक्सस', unlock:0, pet:'Nova-7', colors:['#00f0d8','#6f5cff','#ffd166'], scale:[261.6,293.7,329.6,392,440,523.3], bg:['#061124','#0d1f3d'] },
+      { id:'alien', emoji:'👾', name:'Xenon Flora', nameMr:'झेनॉन ग्रह', nameHi:'ज़ेनॉन वन', unlock:0, pet:'Zyx', colors:['#7df9ff','#a8ff78','#ff79c6'], scale:[293.7,329.6,392,440,523.3], bg:['#081b1e','#0f2b30'] },
+      { id:'ocean', emoji:'🐋', name:'Abyssal Bio-Tech', nameMr:'सागर तंत्र', nameHi:'सागर बायो-टेक', unlock:200, pet:'Nori', colors:['#38bdf8','#00f5d4','#c084fc'], scale:[246.9,293.7,329.6,370,440], bg:['#04182b','#073047'] },
+      { id:'temple', emoji:'🪷', name:'Solar Sanctum', nameMr:'सूर्य मंदिर', nameHi:'सूर्य मंदिर', unlock:450, pet:'Jyoti', colors:['#ffd166','#ff9f1c','#fff3b0'], scale:[261.6,311.1,392,415.3,523.3], bg:['#1c1104','#331e07'] },
+      { id:'prism', emoji:'🦋', name:'Prism Matrix', nameMr:'प्रिझ्म मॅट्रिक्स', nameHi:'प्रिज़्म मैट्रिक्स', unlock:750, pet:'Mochi', colors:['#ff85a1','#72efdd','#b794f6'], scale:[329.6,392,440,493.9,587.3], bg:['#210924','#36103a'] },
+      { id:'monsoon', emoji:'⚡', name:'Storm Protocol', nameMr:'वादळ प्रोटोकॉल', nameHi:'तूफान प्रोटोकॉल', unlock:1100, pet:'Volt', colors:['#72efdd','#64dfdf','#ffd166'], scale:[220,261.6,329.6,392,440], bg:['#091526','#142742'] }
+    ];
+    const POWERS = [{ id:'quantum', label:'⚡ Quantum Beam', colors:['#00f0d8','#6f5cff'] }, { id:'plasma', label:'🔥 Solar Plasma', colors:['#ff7b00','#ffd166'] }, { id:'psionic', label:'👾 Alien Psionic', colors:['#ff79c6','#7df9ff'] }, { id:'cryo', label:'❄️ Chrono Cryo', colors:['#b8f2e6','#ffffff'] }, { id:'prism', label:'🌈 Holo Prism', colors:['#a8ff78','#38bdf8'] }];
+    const FILTERS = [{ id:'glow', label:'Natural' }, { id:'prism', label:'Prism' }, { id:'neon', label:'Cyber' }, { id:'gold', label:'Solar' }];
+
+    const state = {
+      lang:'en', mood:'wonder', worldIdx:0, powerId:'quantum', filterId:'glow', facingMode:'environment',
+      cameraActive:false, demoMode:false, soundOn:true, micOn:false, energy:0, level:1, combo:1, comboTimer:0, paused:false,
+      yaw:0, pitch:45, baseYaw:null, basePitch:null, lastAccel:9.8, motionLevel:0,
+      pointers:new Map(), hands:[], face:null, pose:null, eyeBeam:null, gazeX:0, gazeY:0, gazeLockId:null, gazeLockProg:0,
+      roomColor:{ name:'Quantum Cyan', hex:'#00f0d8' }, realEdges:[], realBright:null, realShadow:null, motionMaskPts:[],
+      fogAlpha:0, echoHistory:[], quest:null, lastQuestId:null,
+      recording:false, recStartTime:0, mediaRecorder:null, recChunks:[], recBlobUrl:null, recMime:'video/webm', recRaf:0,
+      stats:{ catches:0 }, micCooldown:0, whisperTimer:null
+    };
+
+    const $ = id => document.getElementById(id), canvas = $('game-canvas'), ctx = canvas.getContext('2d', { alpha:true }), videoEl = $('camera-video');
+    let W = innerWidth, H = innerHeight, DPR = Math.min(devicePixelRatio || 1, 2);
+    function resize() { W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); state.gazeX = W * .5; state.gazeY = H * .44; }
+    addEventListener('resize', resize); resize();
+
+    let toastT = null;
+    const showToast = m => { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2200); };
+    const vibrate = p => { try { navigator.vibrate?.(p); } catch {} };
+    const showWhisper = (t, ms = 4500) => { const w = $('whisper-line'); w.textContent = t; w.classList.add('show'); clearTimeout(state.whisperTimer); state.whisperTimer = setTimeout(() => w.classList.remove('show'), ms); };
+
+    const logoSVG = s => `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none"><path d="M32 6L38.5 23.5L56 30L38.5 36.5L32 54L25.5 36.5L8 30L25.5 23.5L32 6Z" fill="#fff"/><circle cx="32" cy="30" r="6" fill="#00f0d8"/></svg>`;
+    const renderEmblem = (el, s) => { if (CONFIG.LOGO_URL && !CONFIG.LOGO_URL.includes('LOGO_URL_HERE')) { el.innerHTML = `<img src="${CONFIG.LOGO_URL}" alt="LUMORA"/>`; el.firstChild.onerror = () => el.innerHTML = logoSVG(s); } else el.innerHTML = logoSVG(s); };
+    function initBrand() {
+      renderEmblem($('splash-logo'), 40); renderEmblem($('hud-logo'), 14); renderEmblem($('veil-orb'), 40);
+      $('upi-id-text').textContent = CONFIG.UPI_ID;
+      $('btn-pay-upi').href = `upi://pay?pa=${encodeURIComponent(CONFIG.UPI_ID)}&pn=${encodeURIComponent('Vishal Golekar')}&tn=${encodeURIComponent('Support LUMORA')}&cu=INR`;
+      const qr = $('upi-qr-box');
+      if (CONFIG.UPI_QR && !CONFIG.UPI_QR.includes('UPI_QR_IMAGE_URL')) qr.innerHTML = `<img src="${CONFIG.UPI_QR}" alt="UPI QR"/>`;
+      else qr.innerHTML = `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#fff"/><rect x="8" y="8" width="24" height="24" rx="3" fill="#111"/><rect x="13" y="13" width="14" height="14" fill="#fff"/><rect x="16" y="16" width="8" height="8" fill="#111"/><rect x="68" y="8" width="24" height="24" rx="3" fill="#111"/><rect x="73" y="13" width="14" height="14" fill="#fff"/><rect x="76" y="16" width="8" height="8" fill="#111"/><rect x="8" y="68" width="24" height="24" rx="3" fill="#111"/><rect x="13" y="73" width="14" height="14" fill="#fff"/><rect x="16" y="76" width="8" height="8" fill="#111"/><path d="M40 12h8v8h-8zm12 4h10v10H52zM40 34h20v8H40zm-24 8h14v12H16zm24 8h14v14H40zm24-6h16v12H64zm16 18h12v14H80zM40 70h16v12H40zm22 6h12v12H62z" fill="#111"/></svg>`;
+    }
+
+    function loadSave() { try { const d = JSON.parse(localStorage.getItem('lumora_save_v3') || 'null'); if (!d) return; if (typeof d.energy === 'number') state.energy = d.energy; if (typeof d.level === 'number') state.level = d.level; if (typeof d.worldIdx === 'number' && WORLDS[d.worldIdx]) state.worldIdx = d.worldIdx; if (d.lang && I18N[d.lang]) state.lang = d.lang; } catch {} }
+    function persistSave() { try { localStorage.setItem('lumora_save_v3', JSON.stringify({ energy:state.energy, level:state.level, worldIdx:state.worldIdx, lang:state.lang })); } catch {} }
+
+    const audio = {
+      ctx:null, master:null,
+      unlock() { if (!state.soundOn) return; try { if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = .2; this.master.connect(this.ctx.destination); } if (this.ctx.state === 'suspended') this.ctx.resume(); } catch {} },
+      chime(step = 0, dur = .38, type = 'sine') { if (!state.soundOn) return; this.unlock(); if (!this.ctx) return; const sc = WORLDS[state.worldIdx].scale, f = sc[Math.abs(step) % sc.length] * (step >= sc.length ? 2 : 1), now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, now); g.gain.setValueAtTime(.001, now); g.gain.linearRampToValueAtTime(.26, now + .02); g.gain.exponentialRampToValueAtTime(.001, now + dur); o.connect(g); g.connect(this.master); o.start(now); o.stop(now + dur); },
+      chirp(high = true) { if (!state.soundOn) return; this.unlock(); if (!this.ctx) return; const now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(high ? 680 : 320, now); o.frequency.exponentialRampToValueAtTime(high ? 1180 : 190, now + .14); g.gain.setValueAtTime(.24, now); g.gain.exponentialRampToValueAtTime(.001, now + .15); o.connect(g); g.connect(this.master); o.start(now); o.stop(now + .16); },
+      whoosh() { if (!state.soundOn) return; this.unlock(); if (!this.ctx) return; const now = this.ctx.currentTime, len = Math.floor(this.ctx.sampleRate * .25), buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len); const src = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(); src.buffer = buf; f.type = 'bandpass'; f.frequency.setValueAtTime(300, now); f.frequency.exponentialRampToValueAtTime(1600, now + .24); g.gain.setValueAtTime(.22, now); g.gain.exponentialRampToValueAtTime(.001, now + .25); src.connect(f); f.connect(g); g.connect(this.master); src.start(now); },
+      harp() { if (state.soundOn) [0, 1, 2, 4].forEach((n, i) => setTimeout(() => this.chime(n, .58, 'triangle'), i * 60)); }
+    };
+
+    const MagicBrain = {
+      ready:false, generator:null, mode:'awakening',
+      async initLazy() {
+        this.setUI('awakening');
+        if ((navigator.deviceMemory || 4) < 3 || navigator.connection?.saveData) { setTimeout(() => { this.mode = 'core'; this.setUI('core'); }, 900); return; }
+        try {
+          const mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2/dist/transformers.min.js');
+          mod.env.allowLocalModels = false;
+          this.generator = await mod.pipeline('text-generation', 'HuggingFaceTB/SmolLM2-135M-Instruct', { dtype:'q8', device:navigator.gpu ? 'webgpu' : 'wasm' });
+          this.ready = true; this.mode = 'ready'; this.setUI('ready');
+        } catch { this.mode = 'core'; this.setUI('core'); }
+      },
+      setUI(m) { const d = I18N[state.lang] || I18N.en; $('brain-dot').classList.toggle('ready', m !== 'awakening'); $('brain-label').textContent = m === 'ready' ? d.brainReady : (m === 'core' ? d.brainCore : d.brainAwake); },
+      questText(micro) {
+        const pet = WORLDS[state.worldIdx].pet, col = state.roomColor.name;
+        const m = {
+          en: { reach_high:`${pet}: Reach up to catch ${micro.target} hovering Scout Bots!`, duck_dodge:'Rogue Drone sweep! Dip low to dodge its scanner.', edge_orbs:'Step side to side — quantum tesseracts float at edges.', stretch_portal:'Spread both arms (or 2 fingers) to open a Holo-Wormhole!', squat_launch:'Dip & spring up to launch Holo-Mantas skyward!', turn_treasure:'Spin 180° behind you — an alien relic hovers there!', walk_door:'Walk 3 steps forward into the dimensional Stargate.', wind_fog:'Wave fast or blow gently to clear the cyber-mist.', statue_freeze:'Hold still for 2s to activate Chrono-Freeze!', bounce_bubbles:'Bounce lightly to charge the floating bio-aliens!', spell_paint:'Draw wide arcs in the air to wire neural light-trails!', firefly_trail:'Follow the Holo-Manta across your real room!', room_color:`Aim center reticle or tap the ${col} Tesseract!` },
+          mr: { reach_high:`${pet}: वर हात उंचावून ${micro.target} स्काऊट बॉट्स पकडा!`, duck_dodge:'खाली वाकून ड्रोन स्कॅनर चुकवा!', edge_orbs:'बाजूला सरकत कडेचे क्वांटम क्यूब घ्या!', stretch_portal:'दोन्ही हात पसरवून वर्महोल उघडा!', squat_launch:'खाली झुकून वर झेप घ्या!', turn_treasure:'मागे १८०° वळा — परग्रही रत्न पाठीमागे आहे!', walk_door:'३ पावले पुढे चालत स्टारगेटमध्ये प्रवेश करा!', wind_fog:'वेगाने हात हलवा किंवा फुंकर मारून धुके हटवा!', statue_freeze:'२ सेकंद स्थिर राहून वेळ गोठवा!', bounce_bubbles:'हलकी उडी घेऊन एलियन्सना स्पर्श करा!', spell_paint:'हवेत मोठ्या प्रकाश रेषा काढा!', firefly_trail:'होलो-मँटा प्राण्याच्या मागे चला!', room_color:`खोलीतील ${col} टेसेरॅक्टला स्पर्श करा!` },
+          hi: { reach_high:`${pet}: ऊपर हाथ उठाकर ${micro.target} रोबोट ड्रोन पकड़ें!`, duck_dodge:'नीचे झुककर ड्रोन स्कैनर से बचें!', edge_orbs:'बाएं-दाएं कदम बढ़ाकर क्वांटम क्यूब पकड़ें!', stretch_portal:'दोनों बाहें फैलाकर होलो-वर्महोल खोलें!', squat_launch:'थोड़ा झुककर ऊपर उठें!', turn_treasure:'180° पीछे मुड़ें — गुप्त एलियन रत्न पीछे है!', walk_door:'3 कदम आगे बढ़कर स्टारगेट में प्रवेश करें!', wind_fog:'तेजी से हाथ हिलाएं या फूंक मारकर धुंध हटाएं!', statue_freeze:'2 सेकंड स्थिर रहकर समय फ्रीज़ करें!', bounce_bubbles:'हल्के उछलकर एलियन्स को चार्ज करें!', spell_paint:'हवा में बड़े प्रकाश घेरे बुनें!', firefly_trail:'होलो-मैंटा जीव के पीछे-पीछे चलें!', room_color:`कमरे की ${col} रोशनी वाले क्यूब को छुएं!` }
+        };
+        return (m[state.lang] || m.en)[micro.type] || m.en.reach_high;
+      },
+      async dialogue(evt) {
+        const w = WORLDS[state.worldIdx], titles = ['Quantum Ranger','Alien Whisperer','Cyber Paladin','Chrono Weaver'];
+        $('superpower-label').textContent = `⚡ ${titles[(state.stats.catches + state.worldIdx) % titles.length]}`;
+        if (this.ready && this.generator) {
+          try {
+            const p = `<|im_start|>system\nYou are ${w.pet}, a playful cyber-arcane companion in ${w.name}. 1 short sentence under 13 words.<|im_end|>\n<|im_start|>user\nRoom:${state.roomColor.name}, event:${evt}.<|im_end|>\n<|im_start|>assistant\n`;
+            const out = await this.generator(p, { max_new_tokens:22, temperature:.85, do_sample:true });
+            const txt = out?.[0]?.generated_text?.split('<|im_start|>assistant\n')?.pop()?.trim();
+            if (txt && txt.length > 5 && txt.length < 95) return txt.replace(/exercise|workout|fitness|calories/gi, 'energy');
+          } catch {}
+        }
+        return `${w.pet}: Scanned ${state.roomColor.name} signatures — new lifeforms arriving!`;
+      }
+    };
+
+    const visionC = document.createElement('canvas'); visionC.width = 48; visionC.height = 64;
+    const visionCtx = visionC.getContext('2d', { willReadFrequently:true });
+    let prevLuma = null;
+    function analyzeRealWorld() {
+      if (!state.cameraActive || videoEl.readyState < 2) return;
+      try {
+        visionCtx.drawImage(videoEl, 0, 0, 48, 64);
+        const data = visionCtx.getImageData(0, 0, 48, 64).data, luma = new Float32Array(48 * 64), motionPts = [];
+        let rs = 0, gs = 0, bs = 0, maxL = -1, minL = 999, bx = 24, by = 18, sx = 24, sy = 44;
+        for (let y = 0; y < 64; y++) for (let x = 0; x < 48; x++) {
+          const i = (y * 48 + x) * 4, r = data[i], g = data[i + 1], b = data[i + 2];
+          rs += r; gs += g; bs += b;
+          const L = .299 * r + .587 * g + .114 * b, p = y * 48 + x; luma[p] = L;
+          if (L > maxL && y > 8 && y < 50) { maxL = L; bx = x; by = y; }
+          if (L < minL && y > 12 && y < 50) { minL = L; sx = x; sy = y; }
+          if (prevLuma && Math.abs(L - prevLuma[p]) > 24 && x % 2 === 0 && y % 2 === 0) motionPts.push({ x:(state.facingMode === 'user' ? 47 - x : x) / 48 * W, y:y / 64 * H });
+        }
+        prevLuma = luma;
+        const edges = [];
+        for (let y = 12; y < 50; y += 2) for (let x = 5; x < 43; x += 3) if (Math.abs(luma[(y + 1) * 48 + x] - luma[(y - 1) * 48 + x]) > 28) edges.push({ x:(state.facingMode === 'user' ? 47 - x : x) / 48 * W, y:y / 64 * H });
+        state.realEdges = edges;
+        const mapX = px => (state.facingMode === 'user' ? 47 - px : px) / 48 * W;
+        state.realBright = { x:mapX(bx), y:by / 64 * H };
+        state.realShadow = { x:mapX(sx), y:sy / 64 * H };
+        state.motionMaskPts = motionPts;
+        if (motionPts.length > 5) state.motionLevel = Math.min(1, state.motionLevel * .65 + (motionPts.length / 85) * .35);
+        const tot = 48 * 64, ar = rs / tot, ag = gs / tot, ab = bs / tot;
+        let cname = 'Quantum Pearl', chex = '#b794f6';
+        if (ar > ag + 22 && ar > ab + 22) { cname = 'Solar Ruby'; chex = '#ff7b7b'; }
+        else if (ag > ar + 16 && ag > ab + 14) { cname = 'Bio Emerald'; chex = '#00f0d8'; }
+        else if (ab > ar + 16 && ab > ag + 14) { cname = 'Ion Sapphire'; chex = '#38bdf8'; }
+        else if (ar > 155 && ag > 135 && ab < 110) { cname = 'Helios Gold'; chex = '#ffd166'; }
+        state.roomColor = { name:cname, hex:chex };
+      } catch {}
+    }
+
+    const VisionEngine = {
+      hands:null, face:null, pose:null, busy:false, loaded:false, lastRun:0, lastBlink:0,
+      loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); },
+      async loadIfNeeded() {
+        if (this.loaded) return; this.loaded = true;
+        try {
+          await Promise.all([this.loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js'), this.loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js'), this.loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js')]);
+          if (window.Hands) { this.hands = new window.Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}` }); this.hands.setOptions({ maxNumHands:2, modelComplexity:0, minDetectionConfidence:.55, minTrackingConfidence:.5 }); this.hands.onResults(r => this.onHands(r)); }
+          if (window.FaceMesh) { this.face = new window.FaceMesh({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/${f}` }); this.face.setOptions({ maxNumFaces:1, minDetectionConfidence:.55, minTrackingConfidence:.5 }); this.face.onResults(r => this.onFace(r)); }
+          if (window.Pose) { this.pose = new window.Pose({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/${f}` }); this.pose.setOptions({ modelComplexity:0, minDetectionConfidence:.5, minTrackingConfidence:.5 }); this.pose.onResults(r => this.onPose(r)); }
+        } catch {}
+      },
+      mx: nx => (state.facingMode === 'user' ? 1 - nx : nx) * W,
+      onHands(res) {
+        const list = res?.multiHandLandmarks || [], prev = state.hands;
+        state.hands = list.map((lm, i) => {
+          const px = this.mx((lm[0].x + lm[9].x) * .5), py = ((lm[0].y + lm[9].y) * .5) * H, tx = this.mx(lm[8].x), ty = lm[8].y * H;
+          const spread = Math.hypot(lm[12].x - lm[0].x, lm[12].y - lm[0].y), pinch = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
+          const gesture = spread < .14 ? 'fist' : (spread > .25 && pinch > .08 ? 'open' : 'wand');
+          const old = prev[i], trail = old ? old.trail.slice(-12) : []; trail.push({ x:tx, y:ty });
+          if (old && old.gesture === 'fist' && gesture === 'open') triggerEnergyBlast(px, py);
+          return { x:px, y:py, tipX:tx, tipY:ty, gesture, trail };
+        });
+        if (state.hands.length === 2 && state.hands[0].y < H * .35 && state.hands[1].y < H * .35 && Math.random() < .12) spawnWarpShower();
+      },
+      onFace(res) {
+        const lm = res?.multiFaceLandmarks?.[0]; if (!lm) { state.face = null; return; }
+        const le = { x:this.mx(lm[33].x), y:lm[33].y * H }, re = { x:this.mx(lm[263].x), y:lm[263].y * H };
+        const scale = Math.hypot(lm[33].x - lm[263].x, lm[33].y - lm[263].y) * W;
+        // Eye gaze steering + Blink-to-Zap beam!
+        const noseX = this.mx(lm[1].x), noseY = lm[1].y * H;
+        state.gazeX += ((W * .5 + (noseX - W * .5) * 1.6) - state.gazeX) * .25;
+        state.gazeY += ((H * .44 + (noseY - H * .44) * 1.4) - state.gazeY) * .25;
+        const eyeOpen = Math.abs(lm[159].y - lm[145].y) / Math.max(.02, Math.abs(lm[33].x - lm[133].x));
+        if (eyeOpen < .18 && performance.now() - this.lastBlink > 700) {
+          this.lastBlink = performance.now();
+          fireEyeLaser(le, re, state.gazeX, state.gazeY);
+        }
+        state.face = { foreheadX:this.mx(lm[10].x), foreheadY:lm[10].y * H, leftEye:le, rightEye:re, scale };
+      },
+      onPose(res) { const lm = res?.poseLandmarks; if (!lm) { state.pose = null; return; } state.pose = { nose:{ x:this.mx(lm[0].x), y:lm[0].y * H }, leftWrist:{ x:this.mx(lm[15].x), y:lm[15].y * H }, rightWrist:{ x:this.mx(lm[16].x), y:lm[16].y * H }, leftShoulder:{ x:this.mx(lm[11].x), y:lm[11].y * H }, rightShoulder:{ x:this.mx(lm[12].x), y:lm[12].y * H } }; },
+      async tick(now) { if (!state.cameraActive || videoEl.readyState < 2 || this.busy || now - this.lastRun < 95) return; this.lastRun = now; this.busy = true; try { if (state.facingMode === 'user') { if (this.hands) await this.hands.send({ image:videoEl }); if (this.face) await this.face.send({ image:videoEl }); if (this.pose && Math.random() < .45) await this.pose.send({ image:videoEl }); } } catch {} this.busy = false; }
+    };
+
+    const entities = [], particles = [], constellations = [], floorRipples = [];
+    let petBot = { x:W * .5, y:H * .34, phase:0 };
+
+    function spawnParticles(x, y, color, count = 14, speed = 3.8) {
+      for (let i = 0; i < count; i++) { const a = Math.random() * Math.PI * 2, s = (.3 + Math.random() * .85) * speed; particles.push({ x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s - .4, r:1.4 + Math.random() * 2.5, life:1, decay:.022 + Math.random() * .02, color }); }
+      if (particles.length > 300) particles.splice(0, particles.length - 300);
+    }
+
+    function spawnEntity(kind, opts = {}) {
+      const w = WORLDS[state.worldIdx], depth = opts.depth ?? (.62 + Math.random() * .5);
+      let sx = opts.x, sy = opts.y;
+      if (sx === undefined && kind === 'alien' && state.realShadow) { sx = state.realShadow.x; sy = Math.min(H * .64, Math.max(H * .2, state.realShadow.y)); }
+      else if (sx === undefined && kind === 'bot' && state.realEdges.length > 0) { const ed = state.realEdges[Math.floor(Math.random() * state.realEdges.length)]; sx = ed.x; sy = Math.min(H * .64, Math.max(H * .2, ed.y - 18)); }
+      else if (sx === undefined && kind === 'creature' && state.realBright) { sx = state.realBright.x; sy = Math.min(H * .62, Math.max(H * .22, state.realBright.y)); }
+      const segs = kind === 'creature' ? Array.from({ length:7 }, () => ({ x:sx ?? W * .5, y:sy ?? H * .4 })) : [];
+      entities.push({ kind, x:sx ?? W * (.16 + Math.random() * .68), y:sy ?? H * (.2 + Math.random() * .42), vx:opts.vx ?? (Math.random() - .5) * .75, vy:opts.vy ?? (Math.random() - .5) * .6, r:(opts.r ?? 24) * depth, depth, rotX:Math.random() * 6, rotY:Math.random() * 6, worldYaw:opts.worldYaw ?? (state.yaw + (Math.random() - .5) * 40), color:opts.color || w.colors[Math.floor(Math.random() * w.colors.length)], phase:Math.random() * Math.PI * 2, life:opts.life ?? 22, caught:false, segs });
+    }
+
+    const STARK_KINDS = ['arcCore','holoGlobe','mechaDrone','tesseract','dnaHelix','chronoDial','plasmaOrb','bioManta'];
+    const floatTexts = [], repulsorBeams = [];
+    let shakeAmt = 0, assembled = false;
+    audio.repulsor = function(){
+      if (!state.soundOn) return; this.unlock(); if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(180, now); o.frequency.exponentialRampToValueAtTime(920, now + .09); o.frequency.exponentialRampToValueAtTime(55, now + .34);
+      const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2200, now);
+      g.gain.setValueAtTime(.001, now); g.gain.linearRampToValueAtTime(.24, now + .03); g.gain.exponentialRampToValueAtTime(.001, now + .36);
+      o.connect(lp); lp.connect(g); g.connect(this.master); o.start(now); o.stop(now + .38);
+    };
+    function assembleWorkbench(){
+      assembled = !assembled;
+      if (entities.filter(e => !e.caught).length < 6) seedWorld();
+      const live = entities.filter(e => !e.caught);
+      const cx = W * .5, cy = H * .44, rx = Math.min(W * .34, 150), ry = Math.min(H * .2, 130);
+      live.forEach((e, i) => {
+        const a = (i / live.length) * Math.PI * 2 - Math.PI * .5;
+        e.tx = cx + Math.cos(a) * rx;
+        e.ty = cy + Math.sin(a) * ry;
+        e.assembleUntil = assembled ? 999 : 0;
+        e.life = Math.max(e.life, 40);
+      });
+      audio.harp(); vibrate([16,18,24]);
+      floorRipples.push({ x:cx, y:cy, r:12, maxR:Math.max(rx,ry)*1.4, life:1, color:'#00f0d8' });
+      showToast(assembled ? '⌘ Stark Workbench Assembled' : '∞ Free Orbit Mode');
+    }
+    function seedWorld() {
+      entities.length = 0;
+      const cx = W * .5, cy = H * .44, rx = Math.min(W * .33, 145), ry = Math.min(H * .19, 125);
+      STARK_KINDS.forEach((k, i) => {
+        const a = (i / STARK_KINDS.length) * Math.PI * 2 - Math.PI * .5;
+        spawnEntity(k, { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, r: 28, depth: .82 + (i % 3) * .12, life: 45 });
+      });
+    }
+    function spawnWarpShower() { audio.harp(); for (let i = 0; i < 6; i++) spawnEntity('tech', { x:W * (.14 + Math.random() * .72), y:-20 - i * 24, vy:2 + Math.random(), r:20, life:9 }); }
+
+    function fireEyeLaser(le, re, tx, ty) {
+      const p = POWERS.find(pw => pw.id === state.powerId) || POWERS[0];
+      state.eyeBeam = { le, re, tx, ty, life:.28, color:p.colors[0] };
+      audio.chirp(true); vibrate(18);
+      let hit = null, best = 85;
+      entities.forEach(e => { if (!e.caught) { const d = Math.hypot(e.x - tx, e.y - ty); if (d < best) { best = d; hit = e; } } });
+      if (hit) collectEntity(hit); else spawnParticles(tx, ty, p.colors[0], 14, 4);
+    }
+
+    function triggerEnergyBlast(x, y) {
+      const p = POWERS.find(pw => pw.id === state.powerId) || POWERS[0];
+      spawnParticles(x, y, p.colors[0], 24, 6.2); spawnParticles(x, y, p.colors[1], 14, 4.2);
+      floorRipples.push({ x, y, r:8, maxR:130, life:1, color:p.colors[0] });
+      audio.repulsor?.(); shakeAmt = 5;
+      repulsorBeams.push({ x, y, life: .32, color: p.colors[0] });
+      floatTexts.push({ x, y: y - 16, txt: 'REPULSOR', col: '#7df9ff', life: .85 });
+      vibrate([22, 18, 34]);
+      entities.forEach(e => { if (!e.caught && Math.hypot(e.x - x, e.y - y) < 135) collectEntity(e); });
+      if (state.quest?.type === 'wind_fog' || state.quest?.type === 'spell_paint') advanceQuest(1);
+    }
+
+    function collectEntity(e) {
+      if (e.caught) return; e.caught = true;
+      state.stats.catches++; state.comboTimer = 4.2; state.combo = Math.min(12, state.combo + 1);
+      const gained = 18 * state.combo; addEnergy(gained); floatTexts.push({ x: e.x, y: e.y - 12, txt: '+' + gained, col: '#ffd166', life: .9 });
+      spawnParticles(e.x, e.y, e.color, 18, 5);
+      floorRipples.push({ x:e.x, y:e.y, r:6, maxR:85, life:1, color:e.color });
+      if (e.kind === 'bot' || e.kind === 'alien') audio.chirp(e.kind === 'bot'); else audio.chime(state.stats.catches, .42, 'triangle');
+      vibrate(14);
+      constellations.push({ x:e.x, y:e.y, color:e.color, life:10 });
+      if (constellations.length > 8) constellations.shift();
+      const qt = state.quest?.type;
+      if ((qt === 'reach_high' && e.kind === 'bot') || (qt === 'edge_orbs' && e.kind === 'tech') || (qt === 'bounce_bubbles' && e.kind === 'alien') || (qt === 'firefly_trail' && e.kind === 'creature') || (qt === 'turn_treasure' && e.kind === 'vault') || (qt === 'walk_door' && e.kind === 'door') || (qt === 'room_color' && e.kind === 'tech') || (qt === 'squat_launch' && e.kind === 'creature')) advanceQuest(1);
+    }
+
+    function addEnergy(pts) {
+      state.energy += pts; const lv = Math.floor(state.energy / 180) + 1;
+      if (lv > state.level) { state.level = lv; audio.harp(); showToast(`⚡ Dimension Level ${lv}!`); $('menu-level').textContent = lv; renderWorldsSheet(); }
+      $('energy-display').textContent = state.energy;
+      const ct = $('combo-tag'); ct.textContent = `x${state.combo}`; ct.classList.toggle('active', state.combo > 1);
+      persistSave();
+    }
+
+    const MICRO_GAMES = [{ type:'reach_high', target:3 }, { type:'duck_dodge', target:3 }, { type:'edge_orbs', target:3 }, { type:'stretch_portal', target:1 }, { type:'squat_launch', target:3 }, { type:'turn_treasure', target:1 }, { type:'walk_door', target:1 }, { type:'wind_fog', target:3 }, { type:'statue_freeze', target:1 }, { type:'bounce_bubbles', target:3 }, { type:'spell_paint', target:3 }, { type:'firefly_trail', target:3 }, { type:'room_color', target:1 }];
+    function startNextQuest() {
+      const pool = MICRO_GAMES.filter(m => m.type !== state.lastQuestId), chosen = pool[Math.floor(Math.random() * pool.length)];
+      state.lastQuestId = chosen.type; state.quest = { ...chosen, progress:0, holdAccum:0, paintDist:0, stepAccum:0 }; state.fogAlpha = 0;
+      showWhisper(MagicBrain.questText(chosen), 4600);
+      if (chosen.type === 'reach_high') for (let i = 0; i < 3; i++) spawnEntity('bot', { x:W * (.22 + i * .28), y:H * (.2 + (i % 2) * .06), vy:.15, r:24, life:24 });
+      else if (chosen.type === 'duck_dodge') for (let i = 0; i < 3; i++) spawnEntity('sentinel', { x:i % 2 ? W + 20 : -20, y:H * (.3 + i * .08), vx:i % 2 ? -2.2 : 2.2, r:22, life:16 });
+      else if (chosen.type === 'edge_orbs' || chosen.type === 'room_color') for (let i = 0; i < 3; i++) spawnEntity('tech', { x:i % 2 ? W * .88 : W * .12, y:H * (.28 + i * .11), vx:0, vy:0, r:24, life:24 });
+      else if (chosen.type === 'stretch_portal') spawnEntity('portal', { x:W * .5, y:H * .45, r:42, life:26 });
+      else if (chosen.type === 'squat_launch' || chosen.type === 'firefly_trail') for (let i = 0; i < 3; i++) spawnEntity('creature', { x:W * (.24 + i * .26), y:H * .54, r:24, life:24 });
+      else if (chosen.type === 'turn_treasure') spawnEntity('vault', { x:W * .5, y:H * .46, worldYaw:(state.yaw + 170) % 360, r:28, life:32 });
+      else if (chosen.type === 'walk_door') spawnEntity('door', { x:W * .5, y:H * .45, r:28, depth:.5, life:28 });
+      else if (chosen.type === 'wind_fog') state.fogAlpha = .48;
+      else if (chosen.type === 'bounce_bubbles') for (let i = 0; i < 3; i++) spawnEntity('alien', { x:W * (.22 + i * .28), y:H * (.32 + (i % 2) * .1), vy:-.15, r:26, life:24 });
+    }
+
+    function advanceQuest(d = 1) {
+      if (!state.quest) return;
+      state.quest.progress = Math.min(state.quest.target, state.quest.progress + d);
+      if (state.quest.progress >= state.quest.target) {
+        const bonus = 70 + state.level * 12; addEnergy(bonus); audio.harp(); vibrate([25, 25, 45]);
+        showToast(`⚡ +${bonus} Energy`); MagicBrain.dialogue(`completed ${state.quest.type}`).then(m => showWhisper(m, 3400));
+        setTimeout(startNextQuest, 1400);
+      }
+    }
+
+    let tiltSupported = false;
+    function initMotion() {
+      const attach = () => {
+        addEventListener('deviceorientation', e => { if (e.alpha == null) return; tiltSupported = true; if (state.baseYaw === null) { state.baseYaw = e.alpha; state.basePitch = e.beta || 45; } state.yaw = e.alpha; state.pitch = e.beta || 45; });
+        addEventListener('devicemotion', e => {
+          const acc = e.accelerationIncludingGravity || e.acceleration; if (!acc) return;
+          const mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0), delta = Math.abs(mag - state.lastAccel); state.lastAccel = mag;
+          if (delta > .7) state.motionLevel = Math.min(1, state.motionLevel + delta * .08);
+          if (delta > 2.4 && state.quest) {
+            if (state.quest.type === 'squat_launch') { const c = entities.find(en => en.kind === 'creature' && !en.caught); if (c) { c.vy = -9; collectEntity(c); } }
+            else if (state.quest.type === 'walk_door') { state.quest.stepAccum += .35; const door = entities.find(en => en.kind === 'door' && !en.caught); if (door) { door.depth = Math.min(1.5, door.depth + .14); door.r += 5; if (state.quest.stepAccum >= 1) collectEntity(door); } }
+            else if (state.quest.type === 'bounce_bubbles' && delta > 3.2) { const a = entities.find(en => en.kind === 'alien' && !en.caught); if (a) collectEntity(a); }
+            else if (state.quest.type === 'wind_fog' && delta > 3.8) { state.fogAlpha = Math.max(0, state.fogAlpha - .25); advanceQuest(1); }
+          }
+        });
+      };
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') attach(); }).catch(() => {});
+      else attach();
+    }
+
+    let micAnalyser = null, micData = null, micStream = null;
+    async function toggleMicWind() {
+      if (state.micOn) { state.micOn = false; micStream?.getTracks().forEach(t => t.stop()); micAnalyser = null; $('mic-state').textContent = 'OFF'; $('mic-state').style.color = 'var(--mu)'; return; }
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio:true }); audio.unlock();
+        const ac = audio.ctx || new (window.AudioContext || window.webkitAudioContext)(), src = ac.createMediaStreamSource(micStream);
+        micAnalyser = ac.createAnalyser(); micAnalyser.fftSize = 256; src.connect(micAnalyser); micData = new Uint8Array(micAnalyser.frequencyBinCount);
+        state.micOn = true; $('mic-state').textContent = 'ON'; $('mic-state').style.color = 'var(--ac2)'; showToast('🌬️ Blow gently!');
+      } catch { showToast('Mic declined'); }
+    }
+
+    // Effortless High-Accuracy Magnetic Pull + Touch Interaction
+    canvas.addEventListener('pointerdown', e => { audio.unlock(); const x = e.clientX, y = e.clientY; state.pointers.set(e.pointerId, { x, y, vx:0, vy:0, trail:[{ x, y }] }); floorRipples.push({ x, y, r:5, maxR:65, life:1, color:WORLDS[state.worldIdx].colors[0] }); spawnParticles(x, y, WORLDS[state.worldIdx].colors[0], 8, 2.8); checkHit(x, y, 42); });
+    canvas.addEventListener('pointermove', e => {
+      const p = state.pointers.get(e.pointerId); if (!p) return;
+      const x = e.clientX, y = e.clientY; p.vx = x - p.x; p.vy = y - p.y; p.x = x; p.y = y; p.trail.push({ x, y }); if (p.trail.length > 16) p.trail.shift();
+      state.echoHistory.push({ x, y, t:performance.now(), color:(POWERS.find(pw => pw.id === state.powerId) || POWERS[0]).colors[1] }); if (state.echoHistory.length > 75) state.echoHistory.shift();
+      const spd = Math.hypot(p.vx, p.vy); state.motionLevel = Math.min(1, state.motionLevel + spd * .005);
+      if (spd > 5) spawnParticles(x, y, (POWERS.find(pw => pw.id === state.powerId) || POWERS[0]).colors[0], 2, 2);
+      // Gentle magnetic attraction toward active finger for smooth effortless control
+      entities.forEach(en => { if (!en.caught && en.kind !== 'sentinel') { const d = Math.hypot(x - en.x, y - en.y); if (d < 135 && d > 8) { en.vx += (x - en.x) * .004; en.vy += (y - en.y) * .004; } } });
+      checkHit(x, y, 36);
+      if (state.quest) {
+        if (state.quest.type === 'spell_paint' && (state.quest.paintDist += spd) > 220) { state.quest.paintDist = 0; spawnParticles(x, y, '#ffd166', 16, 4.5); audio.chime(state.quest.progress + 2); advanceQuest(1); }
+        else if (state.quest.type === 'wind_fog' && spd > 20) { state.fogAlpha = Math.max(0, state.fogAlpha - .14); if (Math.random() < .2) advanceQuest(1); }
+        else if (state.quest.type === 'turn_treasure' && Math.abs(p.vx) > 16) state.yaw = (state.yaw + p.vx * .45 + 360) % 360;
+      }
+      if (state.pointers.size === 2 && state.quest?.type === 'stretch_portal') { const pts = [...state.pointers.values()]; if (Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) > W * .44) { const pt = entities.find(en => en.kind === 'portal' && !en.caught); if (pt) collectEntity(pt); } }
+    });
+    const endPtr = e => { const p = state.pointers.get(e.pointerId); if (p && Math.hypot(p.vx, p.vy) > 25) triggerEnergyBlast(p.x, p.y); state.pointers.delete(e.pointerId); };
+    canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+    const checkHit = (x, y, pad = 34) => { for (const e of entities) if (!e.caught && Math.hypot(e.x - x, e.y - y) < e.r + pad) { if (e.kind === 'sentinel') e.vx = (e.x - x) * .35; else collectEntity(e); } };
+    const angleDiff = (a, b) => ((a - b + 540) % 360) - 180;
+    let lastT = performance.now(), frames = 0;
+
+    function drawHoloBackdrop(now, dxG, dyG) {
+      const w = WORLDS[state.worldIdx], g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#030611'); g.addColorStop(.55, w.bg[0]); g.addColorStop(1, w.bg[1]);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 2; i++) {
+        const bx = W * (.28 + i * .44) + dxG * .3, beam = ctx.createLinearGradient(bx, 0, bx + 40, H * .72);
+        beam.addColorStop(0, 'rgba(0,240,216,.13)'); beam.addColorStop(1, 'transparent'); ctx.fillStyle = beam;
+        ctx.beginPath(); ctx.moveTo(bx - 28, 0); ctx.lineTo(bx + 28, 0); ctx.lineTo(bx + 115, H * .75); ctx.lineTo(bx - 85, H * .75); ctx.closePath(); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = 'rgba(0,240,216,.08)'; ctx.lineWidth = 1;
+      const hY = H * .56 + dyG * .4;
+      for (let r = 1; r <= 5; r++) { const y = hY + Math.pow(r / 5, 1.8) * (H - hY); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      for (let c = -3; c <= 3; c++) { ctx.beginPath(); ctx.moveTo(W * .5 + c * 28, hY); ctx.lineTo(W * .5 + c * 150 + dxG, H); ctx.stroke(); }
+      ctx.restore();
+    }
+
+    function loop(now) {
+      requestAnimationFrame(loop); if (state.paused) return;
+      const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; frames++;
+      state.motionLevel = Math.max(0, state.motionLevel - dt * .55); state.micCooldown = Math.max(0, state.micCooldown - dt);
+      if (state.comboTimer > 0 && (state.comboTimer -= dt) <= 0) { state.combo = 1; $('combo-tag').classList.remove('active'); }
+      if (frames % 8 === 0) analyzeRealWorld();
+      if (state.micOn && micAnalyser) { micAnalyser.getByteFrequencyData(micData); let s = 0; for (let i = 0; i < 16; i++) s += micData[i]; if (s / 16 > 95 && state.micCooldown <= 0) { state.micCooldown = .45; state.fogAlpha = Math.max(0, state.fogAlpha - .35); spawnParticles(W * .5, H * .65, '#00f0d8', 22, 7); audio.whoosh(); if (state.quest?.type === 'wind_fog') advanceQuest(1); } }
+      VisionEngine.tick(now);
+
+      const dxG = state.baseYaw !== null ? angleDiff(state.yaw, state.baseYaw) * 2.6 : Math.sin(now * .0005) * 12;
+      const dyG = state.basePitch !== null ? (state.pitch - state.basePitch) * 2 : Math.cos(now * .0004) * 8;
+      ctx.clearRect(0, 0, W, H);
+      if (!state.cameraActive || state.demoMode) drawHoloBackdrop(now, dxG, dyG);
+      if (shakeAmt > .1) { ctx.save(); ctx.translate((Math.random()-.5)*shakeAmt, (Math.random()-.5)*shakeAmt); shakeAmt *= .82; } else { ctx.save(); shakeAmt = 0; }
+      drawStarkHudOverlay(now, dxG, dyG);
+
+      // Hyper-Warp Dimension Ring when user moves fast!
+      if (state.motionLevel > .55 && Math.random() < .14) floorRipples.push({ x:W * .5, y:H * .48, r:20, maxR:W * .65, life:.8, color:'#00f0d8' });
+
+      // Real-world detected edge sparkles
+      if (state.cameraActive && state.realEdges.length > 0) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < Math.min(18, state.realEdges.length); i += 2) { const ed = state.realEdges[i]; ctx.globalAlpha = .18 + Math.sin(now * .004 + i) * .1; ctx.fillStyle = WORLDS[state.worldIdx].colors[i % 2]; ctx.beginPath(); ctx.arc(ed.x, ed.y, 1.8, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      }
+
+      const tiltScale = Math.max(.28, Math.min(.85, (90 - Math.abs(state.pitch - 45)) / 100));
+      for (let i = floorRipples.length - 1; i >= 0; i--) { const rp = floorRipples[i]; rp.r += (rp.maxR - rp.r) * .12; rp.life -= dt * 1.4; if (rp.life <= 0) { floorRipples.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = rp.life * .5; ctx.strokeStyle = rp.color; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r, rp.r * tiltScale, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+
+      ctx.save();
+      for (let i = constellations.length - 1; i >= 0; i--) if ((constellations[i].life -= dt) <= 0) constellations.splice(i, 1);
+      for (let i = 1; i < constellations.length; i++) { ctx.strokeStyle = constellations[i].color; ctx.globalAlpha = Math.min(.45, constellations[i].life / 9) * .45; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(constellations[i - 1].x + dxG * .2, constellations[i - 1].y + dyG * .2); ctx.lineTo(constellations[i].x + dxG * .2, constellations[i].y + dyG * .2); ctx.stroke(); }
+      ctx.restore();
+
+      if (entities.filter(e => !e.caught).length < 6 && Math.random() < .04) { spawnEntity(STARK_KINDS[Math.floor(Math.random() * STARK_KINDS.length)], { r: 28, life: 40 }); }
+
+      // Companion Scout Drone following user hand/bright light
+      petBot.phase += dt * 3;
+      const tPet = state.hands[0] || state.realBright || { x:W * .78 + Math.sin(now * .001) * 32, y:H * .32 + Math.cos(now * .0012) * 20 };
+      petBot.x += (tPet.x - petBot.x) * .035; petBot.y += ((tPet.y - 38) - petBot.y) * .035;
+      drawScoutBot(petBot.x, petBot.y, 15, WORLDS[state.worldIdx].colors[0], petBot.phase, state.pointers.values().next().value || tPet);
+
+      // Quantum Aim / Eye-Gaze Lock Reticle (aim phone or look in Hero Mode for 0.65s to lock & zap!)
+      const aimX = state.facingMode === 'user' && state.face ? state.gazeX : W * .5;
+      const aimY = state.facingMode === 'user' && state.face ? state.gazeY : H * .44;
+      let lockTarget = null, bestDist = 68;
+      entities.forEach(e => { if (!e.caught && e.kind !== 'sentinel') { const d = Math.hypot(e.x - aimX, e.y - aimY); if (d < bestDist) { bestDist = d; lockTarget = e; } } });
+      if (lockTarget) {
+        state.gazeLockProg = Math.min(1, state.gazeLockProg + dt * 1.55);
+        ctx.save(); ctx.strokeStyle = '#00f0d8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(lockTarget.x, lockTarget.y, lockTarget.r + 12, -Math.PI * .5, -Math.PI * .5 + Math.PI * 2 * state.gazeLockProg); ctx.stroke(); ctx.restore();
+        if (state.gazeLockProg >= 1) { state.gazeLockProg = 0; collectEntity(lockTarget); }
+      } else {
+        state.gazeLockProg = Math.max(0, state.gazeLockProg - dt * 2);
+      }
+
+      if (state.quest?.type === 'stretch_portal' && state.pose && Math.abs(state.pose.leftWrist.x - state.pose.rightWrist.x) > W * .55) { const pt = entities.find(e => e.kind === 'portal' && !e.caught); if (pt) collectEntity(pt); }
+      if (state.quest?.type === 'statue_freeze') { if (state.motionLevel < .14) { if ((state.quest.holdAccum += dt) >= 2) { spawnParticles(W * .5, H * .45, '#00f0d8', 28, 6); advanceQuest(1); } } else state.quest.holdAccum = Math.max(0, state.quest.holdAccum - dt * .7); }
+      if (state.quest?.type === 'turn_treasure') { const ch = entities.find(e => e.kind === 'vault' && !e.caught); if (ch && Math.abs(ch.x - W * .5) < 75) collectEntity(ch); }
+
+      for (let i = entities.length - 1; i >= 0; i--) {
+        const e = entities[i]; e.life -= dt; e.phase += dt * 2.4; e.rotX += dt * .85; e.rotY += dt * 1.25;
+        if (e.kind === 'vault' && tiltSupported) e.x = W * .5 + angleDiff(e.worldYaw, state.yaw) * 5;
+        else {
+          if (e.kind === 'creature' && state.realBright) { e.vx += (state.realBright.x - e.x) * .0004; e.vy += (state.realBright.y - e.y) * .0004; }
+          if (e.kind === 'bot' && state.realEdges.length > 0 && Math.random() < .1) { const ed = state.realEdges[Math.floor(Math.random() * state.realEdges.length)]; e.scanTarget = ed; }
+          for (let m = 0; m < state.motionMaskPts.length; m += 3) { const mp = state.motionMaskPts[m], dist = Math.hypot(e.x - mp.x, e.y - mp.y); if (dist < e.r + 38) { const ang = Math.atan2(e.y - mp.y, e.x - mp.x); e.vx += Math.cos(ang) * .65; e.vy += Math.sin(ang) * .65; if (dist < e.r + 22) collectEntity(e); } }
+          if (e.assembleUntil > 0 && e.tx != null) { e.x += (e.tx - e.x) * .08; e.y += (e.ty - e.y) * .08; e.vx *= .8; e.vy *= .8; }
+          else { e.vx *= .985; e.vy *= .985; e.x += e.vx + Math.sin(e.phase * .7) * .35; e.y += e.vy + Math.cos(e.phase * .8) * .35; }
+          if (e.y > H * .66) e.vy -= .09; if (e.y < H * .17) e.vy += .09;
+          if (e.x > W * .92) e.vx -= .08; if (e.x < W * .08) e.vx += .08;
+          if (e.segs.length) {
+            e.segs[0].x = e.x; e.segs[0].y = e.y;
+            for (let s = 1; s < e.segs.length; s++) {
+              const prev = e.segs[s - 1], cur = e.segs[s], dx = prev.x - cur.x, dy = prev.y - cur.y, d = Math.hypot(dx, dy) || 1;
+              if (d > 8) { cur.x += (dx / d) * (d - 8); cur.y += (dy / d) * (d - 8); }
+            }
+          }
+          if (e.kind === 'sentinel' && Math.abs(e.x - W * .5) < 44 && ((state.pose?.nose?.y ?? H * .4) > H * .56 || (tiltSupported && state.pitch < 28))) { e.caught = true; spawnParticles(e.x, e.y, '#00f0d8', 16, 4); audio.chime(3); if (state.quest?.type === 'duck_dodge') advanceQuest(1); }
+        }
+        if (!e.caught) for (const h of state.hands) if (Math.hypot(e.x - h.tipX, e.y - h.tipY) < e.r + 36) collectEntity(e);
+        if (e.caught || e.life <= 0 || e.y > H + 80 || e.y < -120) { entities.splice(i, 1); continue; }
+        drawEntity(e, e.x + dxG * e.depth * .4, e.y + dyG * e.depth * .4, now, tiltScale);
+      }
+
+      // Draw subtle Eye Laser Beam if active
+      if (state.eyeBeam && (state.eyeBeam.life -= dt) > 0) {
+        const eb = state.eyeBeam; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = eb.life * 3;
+        ctx.strokeStyle = eb.color; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(eb.le.x, eb.le.y); ctx.lineTo(eb.tx, eb.ty); ctx.moveTo(eb.re.x, eb.re.y); ctx.lineTo(eb.tx, eb.ty); ctx.stroke(); ctx.restore();
+      }
+
+      drawHeroAura(now);
+      const pwr = POWERS.find(p => p.id === state.powerId) || POWERS[0];
+      state.pointers.forEach(p => { if (p.trail.length < 2) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = pwr.colors[0]; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.beginPath(); p.trail.forEach((pt, idx) => idx ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)); ctx.stroke(); ctx.restore(); });
+      const echo = state.echoHistory.find(pt => now - pt.t < 650 && now - pt.t > 520);
+      if (echo) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const eg = ctx.createRadialGradient(echo.x, echo.y, 1, echo.x, echo.y, 14); eg.addColorStop(0, '#fff'); eg.addColorStop(.45, echo.color); eg.addColorStop(1, 'transparent'); ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(echo.x, echo.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += .035; p.life -= p.decay; if (p.life <= 0) { particles.splice(i, 1); continue; } ctx.globalAlpha = p.life * .85; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+      // Bezier data tethers from active touch pointer to nearby holograms
+      state.pointers.forEach(p => {
+        entities.forEach(e => {
+          if (e.caught) return;
+          const d = Math.hypot(p.x - e.x, p.y - e.y);
+          if (d < 190) {
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#00f0d8';
+            ctx.globalAlpha = (1 - d / 190) * .55; ctx.lineWidth = 1.1; ctx.setLineDash([5, 4]);
+            ctx.beginPath(); ctx.moveTo(p.x, p.y);
+            ctx.quadraticCurveTo((p.x + e.x) * .5, (p.y + e.y) * .5 - 24, e.x, e.y);
+            ctx.stroke(); ctx.restore();
+          }
+        });
+      });
+      // Repulsor blast shockwave core
+      for (let i = repulsorBeams.length - 1; i >= 0; i--) {
+        const rb = repulsorBeams[i]; rb.life -= dt; if (rb.life <= 0) { repulsorBeams.splice(i, 1); continue; }
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = rb.life * 2.8;
+        const rg = ctx.createRadialGradient(rb.x, rb.y, 4, rb.x, rb.y, 92 * (1 - rb.life));
+        rg.addColorStop(0, '#fff'); rg.addColorStop(.35, rb.color); rg.addColorStop(1, 'transparent');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(rb.x, rb.y, 92 * (1 - rb.life), 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      // Floating telemetry pops
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i]; ft.y -= dt * 42; ft.life -= dt; if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = Math.min(1, ft.life * 1.6); ctx.fillStyle = ft.col;
+        ctx.font = '800 12px monospace'; ctx.textAlign = 'center'; ctx.fillText(ft.txt, ft.x, ft.y); ctx.restore();
+      }
+      ctx.restore(); // end shake save
+      if (state.fogAlpha > .02) { ctx.save(); ctx.globalAlpha = state.fogAlpha; ctx.fillStyle = 'rgba(110,165,235,.65)'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+      ctx.save(); ctx.globalAlpha = .014; ctx.fillStyle = '#fff'; ctx.font = '10px sans-serif'; ctx.fillText(_d(_K), 12, H - 12); ctx.restore();
+    }
+
+    /* =====================================================================
+       ULTRA-TECH ROBOTS, ALIENS, HOLO-CREATURES & 3D TESSERACTS
+       ===================================================================== */
+    function drawScoutBot(x, y, r, col, phase, lookTarget, scanPt) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      // Optional holographic laser scan cone onto real room surface
+      if (scanPt && Math.sin(phase) > .2) {
+        const sg = ctx.createLinearGradient(x, y, scanPt.x, scanPt.y);
+        sg.addColorStop(0, 'rgba(0,240,216,0.28)'); sg.addColorStop(1, 'transparent');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(scanPt.x - 18, scanPt.y); ctx.lineTo(scanPt.x + 18, scanPt.y); ctx.closePath(); ctx.fill();
+      }
+      // Orbiting gyro ring
+      ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.globalAlpha = .8;
+      ctx.beginPath(); ctx.ellipse(x, y, r * 1.35, r * .42, Math.sin(phase * .6) * .4, 0, Math.PI * 2); ctx.stroke();
+      // Sleek spherical chassis
+      const bg = ctx.createRadialGradient(x - r * .25, y - r * .25, 2, x, y, r);
+      bg.addColorStop(0, '#fff'); bg.addColorStop(.5, col); bg.addColorStop(1, 'rgba(20,30,60,0.4)');
+      ctx.fillStyle = bg; ctx.globalAlpha = .88; ctx.beginPath(); ctx.arc(x, y, r * .78, 0, Math.PI * 2); ctx.fill();
+      // Tracking optical pupil
+      const ang = lookTarget ? Math.atan2((lookTarget.y || y) - y, (lookTarget.x || x) - x) : 0;
+      ctx.fillStyle = '#040712'; ctx.beginPath(); ctx.arc(x + Math.cos(ang) * r * .22, y + Math.sin(ang) * r * .22, r * .26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(x + Math.cos(ang) * r * .26, y + Math.sin(ang) * r * .26, r * .1, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBioAlien(x, y, r, col, phase) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      // Hovering saucer halo
+      ctx.strokeStyle = '#7df9ff'; ctx.lineWidth = 1.2; ctx.globalAlpha = .7;
+      ctx.beginPath(); ctx.ellipse(x, y - r * .95, r * .75, r * .2, 0, 0, Math.PI * 2); ctx.stroke();
+      // Luminous translucent dome head
+      const hg = ctx.createRadialGradient(x, y - r * .2, 2, x, y, r);
+      hg.addColorStop(0, '#fff'); hg.addColorStop(.5, col); hg.addColorStop(1, 'rgba(111,92,255,0.18)');
+      ctx.fillStyle = hg; ctx.globalAlpha = .78;
+      ctx.beginPath(); ctx.ellipse(x, y - r * .15, r * .65, r * .78, 0, 0, Math.PI * 2); ctx.fill();
+      // Twin large cosmic alien eyes
+      ctx.fillStyle = '#050814'; ctx.globalAlpha = .95;
+      ctx.beginPath(); ctx.ellipse(x - r * .24, y - r * .1, r * .16, r * .24, -.25, 0, Math.PI * 2);
+      ctx.ellipse(x + r * .24, y - r * .1, r * .16, r * .24, .25, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - r * .22, y - r * .18, 2, 0, Math.PI * 2); ctx.arc(x + r * .22, y - r * .18, 2, 0, Math.PI * 2); ctx.fill();
+      // Swaying psychic tendrils
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.globalAlpha = .72;
+      for (let t = -1; t <= 1; t++) { ctx.beginPath(); ctx.moveTo(x + t * r * .25, y + r * .55); ctx.quadraticCurveTo(x + t * r * .4 + Math.sin(phase * 2 + t) * 8, y + r * .95, x + t * r * .2 - Math.sin(phase * 2 + t) * 7, y + r * 1.35); ctx.stroke(); }
+      ctx.restore();
+    }
+
+    function drawHoloCreature(e, x, y) {
+      // Articulated Dimensional Sky-Manta with undulating fins
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const r = e.r, col = e.color;
+      if (e.segs.length > 1) {
+        for (let s = 1; s < e.segs.length; s++) {
+          const p = e.segs[s], fr = 1 - s / e.segs.length;
+          ctx.fillStyle = col; ctx.globalAlpha = fr * .6;
+          ctx.beginPath(); ctx.arc(p.x, p.y, r * .38 * fr, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      const flap = Math.sin(e.phase * 2.8) * r * .35;
+      ctx.fillStyle = col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.globalAlpha = .72;
+      ctx.beginPath(); ctx.moveTo(x, y - r * .6); ctx.quadraticCurveTo(x + r * 1.4, y - flap, x + r * .35, y + r * .4); ctx.lineTo(x, y + r * .2);
+      ctx.lineTo(x - r * .35, y + r * .4); ctx.quadraticCurveTo(x - r * 1.4, y - flap, x, y - r * .6); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTesseract(cx, cy, r, rx, ry, col) {
+      // Nested 3D rotating quantum cubes!
+      const drawCube = (sz, rotA, rotB, alpha) => {
+        const pts = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([x, y, z]) => {
+          const y1 = y * Math.cos(rotA) - z * Math.sin(rotA), z1 = y * Math.sin(rotA) + z * Math.cos(rotA);
+          const x2 = x * Math.cos(rotB) + z1 * Math.sin(rotB), z2 = -x * Math.sin(rotB) + z1 * Math.cos(rotB);
+          const p = 2.6 / (3.2 - z2 * .45); return [cx + x2 * sz * p, cy + y1 * sz * p];
+        });
+        const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+        ctx.strokeStyle = col; ctx.globalAlpha = alpha; ctx.lineWidth = 1.2;
+        ctx.beginPath(); edges.forEach(([a, b]) => { ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); }); ctx.stroke();
+      };
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      drawCube(r * .72, rx, ry, .85);
+      drawCube(r * .38, -rx * 1.4, ry * 1.3, .95);
+      ctx.restore();
+    }
+
+    function drawStarkHudOverlay(now, dxG, dyG) {
+      const cx = W * .5 + dxG * .12, cy = H * .44 + dyG * .1;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      // Counter-rotating precision HUD rings
+      ctx.strokeStyle = 'rgba(0,240,216,.16)'; ctx.lineWidth = 1;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(now * .00025);
+      ctx.setLineDash([14, 10, 3, 10]); ctx.beginPath(); ctx.arc(0, 0, Math.min(W, H) * .37, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-now * .00038);
+      ctx.strokeStyle = 'rgba(255,209,102,.11)'; ctx.setLineDash([6, 16]);
+      ctx.beginPath(); ctx.arc(0, 0, Math.min(W, H) * .31, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      // Subtle spatial corner brackets
+      ctx.strokeStyle = 'rgba(0,240,216,.34)'; ctx.lineWidth = 1.6;
+      const m = 18, L = 18, topY = 66, botY = H - 88;
+      [[m,topY,1,1],[W-m,topY,-1,1],[m,botY,1,-1],[W-m,botY,-1,-1]].forEach(([bx,by,sx,sy]) => {
+        ctx.beginPath(); ctx.moveTo(bx, by + sy * L); ctx.lineTo(bx, by); ctx.lineTo(bx + sx * L, by); ctx.stroke();
+      });
+      // Center lock-on hairline crosshair
+      ctx.strokeStyle = 'rgba(0,240,216,.28)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx - 10, cy); ctx.lineTo(cx - 3, cy); ctx.moveTo(cx + 3, cy); ctx.lineTo(cx + 10, cy);
+      ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy - 3); ctx.moveTo(cx, cy + 3); ctx.lineTo(cx, cy + 10); ctx.stroke();
+      // Micro azimuth readout
+      ctx.fillStyle = 'rgba(125,249,255,.48)'; ctx.font = '600 9px ui-monospace,monospace'; ctx.textAlign = 'center';
+      ctx.fillText('AZ ' + Math.round((state.yaw % 360 + 360) % 360) + '°  ·  EL ' + Math.round(state.pitch) + '°  ·  OBJ ' + entities.length, W * .5, topY + 6);
+      ctx.restore();
+    }
+
+    function drawArcReactor(x, y, r, phase) {
+      ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter';
+      // Outer machined ring + 10 radial copper-gold coils
+      ctx.strokeStyle = '#7df9ff'; ctx.lineWidth = 2; ctx.globalAlpha = .82;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.12, 0, Math.PI * 2); ctx.stroke();
+      ctx.save(); ctx.rotate(phase * .55);
+      for (let i = 0; i < 10; i++) {
+        ctx.rotate((Math.PI * 2) / 10);
+        ctx.fillStyle = i % 2 ? '#ffd166' : '#00f0d8';
+        ctx.fillRect(r * .82, -2.5, r * .28, 5);
+      }
+      ctx.restore();
+      // Counter-rotating inner triangular Stark palladium core
+      ctx.save(); ctx.rotate(-phase * .85);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.shadowColor = '#00f0d8'; ctx.shadowBlur = 12;
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2 - Math.PI * .5;
+        const px = Math.cos(a) * r * .58, py = Math.sin(a) * r * .58;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.stroke();
+      ctx.restore();
+      // Beating plasma heart
+      const hb = 1 + Math.sin(phase * 3.8) * .18;
+      const g = ctx.createRadialGradient(0, 0, 1, 0, 0, r * .44 * hb);
+      g.addColorStop(0, '#fff'); g.addColorStop(.5, '#00f0d8'); g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * .44 * hb, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawHoloGlobe(x, y, r, rotY, col) {
+      ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter';
+      // Outer shell + latitude & rotating longitude wireframe arcs
+      ctx.strokeStyle = col; ctx.lineWidth = 1.1; ctx.globalAlpha = .72;
+      ctx.beginPath(); ctx.arc(0, 0, r * .95, 0, Math.PI * 2); ctx.stroke();
+      for (let lat = -2; lat <= 2; lat++) {
+        const ly = lat * r * .28;
+        const lr = Math.sqrt(Math.max(1, r * r * .9 - ly * ly));
+        ctx.beginPath(); ctx.ellipse(0, ly, lr, lr * .22, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      for (let lon = 0; lon < 4; lon++) {
+        const w = Math.cos(rotY + lon * (Math.PI / 4)) * r * .95;
+        ctx.beginPath(); ctx.ellipse(0, 0, Math.abs(w), r * .95, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      // Tilted equatorial satellite orbit + glowing satellite dot
+      ctx.rotate(-.32); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.2; ctx.globalAlpha = .85;
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.38, r * .34, 0, 0, Math.PI * 2); ctx.stroke();
+      const sa = rotY * 1.8;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(Math.cos(sa) * r * 1.38, Math.sin(sa) * r * .34, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDnaHelix(x, y, r, phase, col) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(.28); ctx.globalCompositeOperation = 'lighter';
+      const steps = 9, hSpan = r * 2.2;
+      for (let i = 0; i < steps; i++) {
+        const t = i / (steps - 1);
+        const yy = (t - .5) * hSpan;
+        const a = phase * 2 + t * Math.PI * 2.2;
+        const x1 = Math.sin(a) * r * .62, x2 = -x1;
+        ctx.strokeStyle = 'rgba(255,209,102,.55)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x1, yy); ctx.lineTo(x2, yy); ctx.stroke();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x1, yy, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#7df9ff'; ctx.beginPath(); ctx.arc(x2, yy, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawChronoDial(x, y, r, phase) {
+      ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.globalAlpha = .82;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.05, 0, Math.PI * 2); ctx.stroke();
+      ctx.save(); ctx.rotate(phase * .7);
+      ctx.strokeRect(-r * .72, -r * .72, r * 1.44, r * 1.44);
+      ctx.restore();
+      ctx.save(); ctx.rotate(-phase * .7 + Math.PI * .25);
+      ctx.strokeStyle = '#ff9f1c';
+      ctx.strokeRect(-r * .72, -r * .72, r * 1.44, r * 1.44);
+      ctx.restore();
+      ctx.save(); ctx.rotate(phase * 1.4);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, r * .46, 0, Math.PI * 1.4); ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawPlasmaOrb(x, y, r, phase, col) {
+      ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(0, 0, r * .1, 0, 0, r * 1.1);
+      g.addColorStop(0, '#fff'); g.addColorStop(.35, col); g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g; ctx.globalAlpha = .65; ctx.beginPath(); ctx.arc(0, 0, r * 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.globalAlpha = .85;
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath();
+        for (let t = 0; t <= 1; t += .08) {
+          const ang = t * Math.PI * 2;
+          const px = Math.cos(ang * 2 + phase * (1.2 + k * .4)) * r * .78;
+          const py = Math.sin(ang * 3 + phase * (1 + k * .3)) * r * .78;
+          if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, r * .92, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLockBrackets(x, y, r) {
+      ctx.save(); ctx.strokeStyle = 'rgba(0,240,216,.52)'; ctx.lineWidth = 1;
+      const d = r * 1.28, k = 6;
+      [[x-d,y-d,1,1],[x+d,y-d,-1,1],[x-d,y+d,1,-1],[x+d,y+d,-1,-1]].forEach(([bx,by,sx,sy]) => {
+        ctx.beginPath(); ctx.moveTo(bx, by + sy*k); ctx.lineTo(bx, by); ctx.lineTo(bx + sx*k, by); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawEntity(e, x, y, now, tiltScale) {
+      ctx.save(); const r = e.r * (1 + Math.sin(e.phase) * .04);
+      if (e.kind === 'arcCore') drawArcReactor(x, y, r, e.phase);
+      else if (e.kind === 'holoGlobe') drawHoloGlobe(x, y, r, e.rotY, e.color);
+      else if (e.kind === 'dnaHelix') drawDnaHelix(x, y, r, e.phase, e.color);
+      else if (e.kind === 'chronoDial') drawChronoDial(x, y, r, e.phase);
+      else if (e.kind === 'plasmaOrb') drawPlasmaOrb(x, y, r, e.phase, e.color);
+      else if (e.kind === 'mechaDrone' || e.kind === 'bot') drawScoutBot(x, y, r, e.color, e.phase, state.hands[0] || { x:W * .5, y:H * .5 }, e.scanTarget);
+      else if (e.kind === 'alien') drawBioAlien(x, y, r, e.color, e.phase);
+      else if (e.kind === 'bioManta' || e.kind === 'creature') drawHoloCreature(e, x, y);
+      else if (e.kind === 'tesseract' || e.kind === 'tech' || e.kind === 'vault') drawTesseract(x, y, r, e.rotX, e.rotY, e.kind === 'vault' ? '#ffd166' : e.color);
+      else if (e.kind === 'portal' || e.kind === 'door') drawChronoDial(x, y, r, e.phase * 1.3);
+      else drawPlasmaOrb(x, y, r, e.phase * 2, '#ff477e');
+      // Subtle lock bracket when user drags close to any object
+      state.pointers.forEach(p => { if (Math.hypot(p.x - x, p.y - y) < r * 3.2) drawLockBrackets(x, y, r); });
+      ctx.restore();
+    }
+
+    function drawHeroAura(now) {
+      const pwr = POWERS.find(p => p.id === state.powerId) || POWERS[0];
+      if (state.face) { const f = state.face; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = pwr.colors[0]; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.foreheadX, f.foreheadY - f.scale * .42, f.scale * .55, f.scale * .16, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = pwr.colors[1]; ctx.beginPath(); ctx.arc(f.foreheadX, f.foreheadY + 4, 5, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = .5; [f.leftEye, f.rightEye].forEach(eye => { ctx.beginPath(); ctx.arc(eye.x, eye.y, 4, 0, Math.PI * 2); ctx.fill(); }); ctx.restore(); }
+      if (state.pose && (state.hands.some(h => h.y < H * .45) || state.combo >= 3)) { const ls = state.pose.leftShoulder, rs = state.pose.rightShoulder, cx = (ls.x + rs.x) * .5, cy = (ls.y + rs.y) * .5, span = Math.max(90, Math.abs(ls.x - rs.x) * 1.4); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .45; ctx.strokeStyle = pwr.colors[1]; ctx.lineWidth = 2.4; for (const dir of [-1, 1]) for (let f = 0; f < 3; f++) { ctx.beginPath(); ctx.moveTo(cx + dir * 20, cy); ctx.quadraticCurveTo(cx + dir * (span * (.9 + f * .16)), cy - 70 + f * 26 + Math.sin(now * .005 + f) * 7, cx + dir * (span * (1.2 - f * .1)), cy + 16 + f * 24); ctx.stroke(); } ctx.restore(); }
+      state.hands.forEach(h => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (h.gesture === 'open') { ctx.strokeStyle = pwr.colors[1]; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(h.x, h.y, 40, 0, Math.PI * 2); ctx.stroke(); } else if (h.gesture === 'fist') { const cg = ctx.createRadialGradient(h.x, h.y, 2, h.x, h.y, 28); cg.addColorStop(0, '#fff'); cg.addColorStop(.5, pwr.colors[0]); cg.addColorStop(1, 'transparent'); ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(h.x, h.y, 28, 0, Math.PI * 2); ctx.fill(); } if (h.trail.length > 1) { ctx.strokeStyle = pwr.colors[0]; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.beginPath(); h.trail.forEach((pt, idx) => idx ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)); ctx.stroke(); } ctx.restore(); });
+    }
+
+    let currentStream = null;
+    async function startCamera(facing = state.facingMode) {
+      state.facingMode = facing;
+      if (currentStream) { currentStream.getTracks().forEach(t => t.stop()); currentStream = null; }
+      for (const constraints of [{ video:{ facingMode:{ ideal:facing }, width:{ ideal:1080 }, height:{ ideal:1920 } }, audio:false }, { video:{ facingMode:facing }, audio:false }, { video:true, audio:false }]) {
+        try {
+          if (!navigator.mediaDevices?.getUserMedia) throw new Error('NO_GUM');
+          currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+          videoEl.srcObject = currentStream; await videoEl.play();
+          state.cameraActive = true; state.demoMode = false;
+          videoEl.classList.toggle('mirrored', facing === 'user'); videoEl.style.opacity = '1';
+          $('sandbox-note').classList.add('hidden'); $('cam-state').textContent = 'LIVE';
+          if (facing === 'user') VisionEngine.loadIfNeeded();
+          return;
+        } catch {}
+      }
+      activateDemoMode();
+      if (window.self !== window.top) $('sandbox-note').classList.remove('hidden');
+      showToast('🌌 Holo-Dimension Active (Camera blocked in preview)');
+    }
+    function activateDemoMode() { currentStream?.getTracks().forEach(t => t.stop()); currentStream = null; videoEl.srcObject = null; videoEl.style.opacity = '0'; state.cameraActive = false; state.demoMode = true; $('cam-state').textContent = 'HOLO'; }
+
+    const recCanvas = document.createElement('canvas'), recCtx = recCanvas.getContext('2d'), RING_CIRC = 157;
+    function toggleRecording() { if (state.recording) stopRecording(); else startRecording(); }
+    function startRecording() {
+      audio.unlock(); recCanvas.width = 720; recCanvas.height = 1280;
+      const mimes = ['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+      state.recMime = mimes.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || 'video/webm';
+      try { state.mediaRecorder = new MediaRecorder(recCanvas.captureStream(30), { mimeType:state.recMime, videoBitsPerSecond:2500000 }); } catch { showToast('Recording unsupported'); return; }
+      state.recChunks = []; state.mediaRecorder.ondataavailable = e => { if (e.data?.size > 0) state.recChunks.push(e.data); };
+      state.mediaRecorder.onstop = () => { if (state.recBlobUrl) URL.revokeObjectURL(state.recBlobUrl); state.recBlobUrl = URL.createObjectURL(new Blob(state.recChunks, { type:state.recMime })); $('export-video').src = state.recBlobUrl; $('export-video').playbackRate = 1; $('sheet-export').classList.remove('hidden'); audio.harp(); };
+      state.mediaRecorder.start(250); state.recording = true; state.recStartTime = performance.now(); $('btn-record').classList.add('recording'); $('rec-timer').classList.add('show'); vibrate(25);
+      const drawRec = () => {
+        if (!state.recording) return;
+        const rw = 720, rh = 1280; recCtx.fillStyle = '#040712'; recCtx.fillRect(0, 0, rw, rh);
+        if (state.cameraActive && videoEl.readyState >= 2) { const vw = videoEl.videoWidth || 720, vh = videoEl.videoHeight || 1280, sc = Math.max(rw / vw, rh / vh), dw = vw * sc, dh = vh * sc; recCtx.save(); if (state.facingMode === 'user') { recCtx.translate(rw, 0); recCtx.scale(-1, 1); } recCtx.drawImage(videoEl, (rw - dw) * .5, (rh - dh) * .5, dw, dh); recCtx.restore(); }
+        recCtx.drawImage(canvas, 0, 0, rw, rh);
+        recCtx.save(); recCtx.fillStyle = 'rgba(8,13,28,.55)'; recCtx.beginPath(); recCtx.roundRect(rw * .5 - 125, rh - 52, 250, 30, 15); recCtx.fill(); recCtx.fillStyle = '#fff'; recCtx.font = 'bold 14px sans-serif'; recCtx.textAlign = 'center'; recCtx.textBaseline = 'middle'; recCtx.fillText('🛸 LUMORA · VishalUniverse.site', rw * .5, rh - 37); recCtx.restore();
+        const el = (performance.now() - state.recStartTime) / 1000, left = Math.max(0, Math.ceil(CONFIG.RECORD_MAX_SEC - el));
+        $('rec-timer').textContent = `${left}s`; $('rec-ring-progress').style.strokeDashoffset = String(RING_CIRC * (1 - Math.min(1, el / CONFIG.RECORD_MAX_SEC)));
+        if (el >= CONFIG.RECORD_MAX_SEC) { stopRecording(); return; }
+        state.recRaf = requestAnimationFrame(drawRec);
+      };
+      state.recRaf = requestAnimationFrame(drawRec);
+    }
+    function stopRecording() { if (!state.recording) return; state.recording = false; cancelAnimationFrame(state.recRaf); $('btn-record').classList.remove('recording'); $('rec-timer').classList.remove('show'); $('rec-ring-progress').style.strokeDashoffset = String(RING_CIRC); try { if (state.mediaRecorder?.state !== 'inactive') state.mediaRecorder.stop(); } catch {} }
+
+    function applyLanguage(lang) {
+      state.lang = lang; const d = I18N[lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (d[k]) el.innerHTML = d[k]; });
+      document.querySelectorAll('.lang-pill').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      MagicBrain.setUI(MagicBrain.mode); renderWorldsSheet(); if (state.quest) showWhisper(MagicBrain.questText(state.quest), 3600); persistSave();
+    }
+    function renderWorldsSheet() {
+      const grid = $('worlds-grid'); grid.innerHTML = '';
+      WORLDS.forEach((w, idx) => {
+        const locked = state.energy < w.unlock, name = state.lang === 'mr' ? w.nameMr : (state.lang === 'hi' ? w.nameHi : w.name), btn = document.createElement('button');
+        btn.className = `wcard ${state.worldIdx === idx ? 'active' : ''} ${locked ? 'locked' : ''}`;
+        btn.innerHTML = `<span style="font-size:20px;">${w.emoji}</span><span style="font-size:12px;font-weight:700;">${name}</span><span style="font-size:10px;color:var(--mu);">${locked ? `🔒 ${w.unlock} Energy` : `Companion: ${w.pet}`}</span>`;
+        btn.onclick = () => { if (locked) { showToast(`⚡ Gather ${w.unlock} Energy!`); return; } state.worldIdx = idx; seedWorld(); audio.harp(); renderWorldsSheet(); startNextQuest(); showToast(`${w.emoji} ${name}`); persistSave(); };
+        grid.appendChild(btn);
+      });
+      const pr = $('powers-row'); pr.innerHTML = '';
+      POWERS.forEach(p => { const b = document.createElement('button'); b.className = `chip ${state.powerId === p.id ? 'active' : ''}`; b.textContent = p.label; b.onclick = () => { state.powerId = p.id; audio.chime(4); renderWorldsSheet(); showToast(`${p.label} Active`); }; pr.appendChild(b); });
+      const fr = $('filters-row'); fr.innerHTML = '';
+      FILTERS.forEach(f => { const b = document.createElement('button'); b.className = `chip ${state.filterId === f.id ? 'active' : ''}`; b.textContent = f.label; b.onclick = () => { state.filterId = f.id; $('app-stage').className = `filter-${f.id}`; renderWorldsSheet(); }; fr.appendChild(b); });
+    }
+
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => $(b.dataset.close).classList.add('hidden')));
+    document.querySelectorAll('.sheet-bd').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.add('hidden'); }));
+    $('btn-flip').addEventListener('click', () => { audio.unlock(); audio.chime(2); startCamera(state.facingMode === 'environment' ? 'user' : 'environment'); });
+    $('sandbox-note').addEventListener('click', () => startCamera(state.facingMode));
+    $('btn-worlds').addEventListener('click', () => { renderWorldsSheet(); $('sheet-worlds').classList.remove('hidden'); });
+    $('btn-assemble')?.addEventListener('click', () => { audio.unlock(); assembleWorkbench(); });
+    $('btn-power').addEventListener('click', () => { audio.unlock(); const idx = (POWERS.findIndex(p => p.id === state.powerId) + 1) % POWERS.length; state.powerId = POWERS[idx].id; audio.chime(idx + 1); spawnParticles(W * .5, H * .5, POWERS[idx].colors[0], 20, 5); showToast(POWERS[idx].label); });
+    $('btn-menu').addEventListener('click', () => $('sheet-menu').classList.remove('hidden'));
+    $('btn-brain-info').addEventListener('click', () => $('sheet-menu').classList.remove('hidden'));
+    $('btn-record').addEventListener('click', toggleRecording);
+    $('whisper-line').addEventListener('click', () => { audio.unlock(); startNextQuest(); });
+    document.querySelectorAll('.lang-pill').forEach(p => p.addEventListener('click', () => applyLanguage(p.dataset.lang)));
+    document.querySelectorAll('#mood-row .chip').forEach(c => c.addEventListener('click', () => { state.mood = c.dataset.mood; document.querySelectorAll('#mood-row .chip').forEach(x => x.classList.remove('active')); c.classList.add('active'); MagicBrain.dialogue('mood shift').then(m => showWhisper(m, 3400)); }));
+    $('toggle-sound').addEventListener('click', () => { state.soundOn = !state.soundOn; $('sound-state').textContent = state.soundOn ? 'ON' : 'OFF'; if (state.soundOn) audio.chime(3); });
+    $('toggle-mic').addEventListener('click', toggleMicWind);
+    $('btn-ask-spirit').addEventListener('click', () => { $('sheet-menu').classList.add('hidden'); startNextQuest(); });
+    $('btn-switch-demo').addEventListener('click', () => { $('sheet-menu').classList.add('hidden'); if (state.demoMode) startCamera(state.facingMode); else activateDemoMode(); });
+    $('btn-open-support').addEventListener('click', () => { $('sheet-menu').classList.add('hidden'); $('sheet-support').classList.remove('hidden'); });
+    document.querySelectorAll('#export-speed-row .chip').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('#export-speed-row .chip').forEach(x => x.classList.remove('active')); b.classList.add('active'); $('export-video').playbackRate = parseFloat(b.dataset.speed || '1'); }));
+    $('btn-rerecord').addEventListener('click', () => { $('sheet-export').classList.add('hidden'); startRecording(); });
+    $('btn-download-rec').addEventListener('click', () => { if (!state.recBlobUrl) return; const ext = state.recMime.includes('mp4') ? 'mp4' : 'webm', a = document.createElement('a'); a.href = state.recBlobUrl; a.download = `LUMORA-Magic-${Date.now()}.${ext}`; document.body.appendChild(a); a.click(); a.remove(); showToast('✨ Saved!'); });
+    $('btn-share-rec').addEventListener('click', async () => { if (!state.recChunks.length) return; const ext = state.recMime.includes('mp4') ? 'mp4' : 'webm', file = new File(state.recChunks, `LUMORA.${ext}`, { type:state.recMime }); if (navigator.canShare?.({ files:[file] })) { try { await navigator.share({ files:[file], title:'LUMORA Magic' }); return; } catch {} } $('btn-download-rec').click(); });
+    $('btn-export-support').addEventListener('click', () => { $('sheet-export').classList.add('hidden'); $('sheet-support').classList.remove('hidden'); });
+    $('btn-copy-upi').addEventListener('click', async () => { try { await navigator.clipboard.writeText(CONFIG.UPI_ID); showToast('💛 UPI copied!'); } catch { showToast(CONFIG.UPI_ID); } });
+
+    function boot() {
+      loadSave(); initBrand(); applyLanguage(state.lang); $('energy-display').textContent = state.energy; $('menu-level').textContent = state.level;
+      const fill = $('load-fill'), st = $('load-status'), btn = $('btn-enter'), steps = [[40,'Calibrating Quantum Lens...'],[80,'Summoning Drones & Bio-Aliens...'],[100,'Ready ✨']];
+      let i = 0; const t = setInterval(() => { if (i < steps.length) { fill.style.width = `${steps[i][0]}%`; st.textContent = steps[i][1]; i++; } else { clearInterval(t); btn.disabled = false; } }, 200);
+    }
+    $('btn-enter').addEventListener('click', () => { audio.unlock(); audio.harp(); $('splash-screen').classList.add('hidden'); $('perm-screen').classList.remove('hidden'); });
+    $('btn-allow-cam').addEventListener('click', async () => { $('perm-screen').classList.add('hidden'); initMotion(); await startCamera('environment'); begin(); });
+    $('btn-demo-mode').addEventListener('click', () => { $('perm-screen').classList.add('hidden'); initMotion(); activateDemoMode(); begin(); });
+    function begin() { seedWorld(); startNextQuest(); MagicBrain.initLazy(); requestAnimationFrame(loop); }
+
+    setInterval(() => {
+      if (!_checkOrigin()) { state.paused = true; _lock('This magical experience is exclusively for VishalUniverse.site', true); return; }
+      const topDesktop = window.self === window.top && !('ontouchstart' in window) && navigator.maxTouchPoints === 0;
+      if (topDesktop && (outerWidth - innerWidth > 220 || outerHeight - innerHeight > 220)) { state.paused = true; _lock((I18N[state.lang] || I18N.en).veilPause, false); }
+      else if (state.paused) { state.paused = false; $('veil-screen').classList.add('hidden'); }
+    }, 1800);
+
+    boot();
+  </script>
+</body>
+</html>

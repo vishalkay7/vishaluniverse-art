@@ -1,10 +1,8 @@
-/* ViSHALUNIVERSE Immersive Focus Reader & 3-Mode Shell (v120)
-   Auto-hydrates every story & article with:
-   - Minimal Focus Top Bar: ONLY Back and Home buttons (all other widgets faded out)
-   - 30-Sec Glance (instant summary)
-   - Key Beats (scannable cards with jump-to-section; gracefully adapts for fiction stories)
-   - Full Read (100% original <article> prose untouched in DOM for SEO)
-   - Ambient lighting (Cosmic / Paper / Zen), A-/A+ text scaling, live reading timer & progress bar */
+/* ViSHALUNIVERSE Immersive Focus Reader & 3-Mode Shell (v121)
+   - Minimal Focus Top Bar: Back (left) | Search icon + What's New (center) | Home (right)
+   - Auto-fades gently once reading begins (scrolling down), pops back on scroll up.
+   - 3-mode reading: 30s Glance | Key Beats | Full Read (100% original <article> untouched)
+   - Ambient lighting (Cosmic / Paper / Zen), A-/A+ text scaling, live reading timer */
 (function () {
   "use strict";
 
@@ -21,13 +19,20 @@
       try { customData = JSON.parse(dataNode.textContent || "{}"); } catch (e) {}
     }
 
-    // 0. Inject minimal Focus Top Bar: ONLY Back & Home buttons
-    if (!document.getElementById("vu-rm-focus-nav")) {
-      var focusNav = document.createElement("nav");
+    // 0. Minimal Focus Top Bar: Back (left) | Search + What's New (center) | Home (right)
+    var focusNav = document.getElementById("vu-rm-focus-nav");
+    if (!focusNav) {
+      focusNav = document.createElement("nav");
       focusNav.id = "vu-rm-focus-nav";
       focusNav.setAttribute("aria-label", "Reading Navigation");
       focusNav.innerHTML =
         '<button type="button" class="vu-rm-nav-btn" id="vu-rm-back-btn">← Back</button>' +
+        '<div class="vu-rm-nav-center">' +
+          '<a class="vu-rm-nav-btn vu-rm-nav-ico" href="https://vishaluniverse.site/#search" aria-label="Search stories, articles, and apps" title="Search">' +
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>' +
+          '</a>' +
+          '<a class="vu-rm-nav-btn vu-rm-nav-wn" href="https://vishaluniverse.site/whats-new/">✦ What\'s New</a>' +
+        '</div>' +
         '<a class="vu-rm-nav-btn" href="https://vishaluniverse.site/">Home</a>';
       wrap.insertBefore(focusNav, wrap.firstChild);
 
@@ -186,6 +191,8 @@
       glance.classList.toggle("vu-rm-hidden", mode !== "glance");
       beatsEl.classList.toggle("vu-rm-hidden", mode !== "beats");
       article.classList.toggle("vu-rm-hidden", mode !== "full");
+      focusNav.classList.remove("vu-rm-quiet");
+      bar.classList.remove("vu-rm-quiet");
     }
     tabBtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -245,17 +252,28 @@
     if (decBtn) decBtn.addEventListener("click", function () { applyFs(fs - 0.07); });
     if (incBtn) incBtn.addEventListener("click", function () { applyFs(fs + 0.07); });
 
-    // 11. Smooth scroll progress + dynamic time left
+    // 11. Smooth scroll progress + auto-fade top chrome once reading begins
     var timeEl = document.getElementById("vu-rm-time");
+    var lastY = window.scrollY || 0;
     var ticking = false;
     function updateScroll() {
+      var y = window.scrollY || 0;
       var docH = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = docH > 0 ? Math.max(0, Math.min(100, (window.scrollY / docH) * 100)) : 0;
+      var pct = docH > 0 ? Math.max(0, Math.min(100, (y / docH) * 100)) : 0;
       prog.style.width = pct.toFixed(1) + "%";
       if (timeEl) {
         var left = Math.max(1, Math.ceil(totalMins * (1 - pct / 100)));
         timeEl.textContent = pct > 96 ? "Done ✓" : (left + " min left");
       }
+      // Fade out smoothly on downward reading scroll past 120px, return immediately on scroll up
+      if (y > 120 && y > lastY + 4) {
+        focusNav.classList.add("vu-rm-quiet");
+        if (y > 260) bar.classList.add("vu-rm-quiet");
+      } else if (y < lastY - 4 || y <= 100) {
+        focusNav.classList.remove("vu-rm-quiet");
+        bar.classList.remove("vu-rm-quiet");
+      }
+      lastY = y;
       ticking = false;
     }
     window.addEventListener("scroll", function () {

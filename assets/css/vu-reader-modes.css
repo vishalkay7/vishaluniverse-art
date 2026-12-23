@@ -1,12 +1,13 @@
-/* ViSHALUNIVERSE Immersive Focus Reader & 3-Mode Shell (v120)
+/* ViSHALUNIVERSE Immersive Focus Reader & 3-Mode Shell (v121)
    - Fades out all floating widgets, docks, orbs, and distractions on text pages.
-   - Displays a minimal top bar with ONLY Back and Home buttons.
+   - Minimal top bar: Back (left) | Search icon + What's New (center) | Home (right).
+   - Auto-fades gently once reading begins (scrolling down), returns on scroll up.
    - Preserves 100% of original <article> DOM for SEO & author fidelity. */
 
 :root {
   --vu-rm-accent: #38bdf8;
   --vu-rm-gold: #f5c542;
-  --vu-rm-surface: rgba(15, 23, 42, 0.84);
+  --vu-rm-surface: rgba(15, 23, 42, 0.86);
   --vu-rm-border: rgba(56, 189, 248, 0.22);
   --vu-rm-text: #f1f5f9;
   --vu-rm-muted: #94a3b8;
@@ -39,30 +40,53 @@ nav.topbar {
   display: none !important;
 }
 
-/* Minimal Focus Top Bar: ONLY Back & Home */
+/* Minimal Focus Top Bar: Back (left) | Search + What's New (center) | Home (right) */
 #vu-rm-focus-nav {
+  position: sticky;
+  top: 0;
+  z-index: 85;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 4px;
+  margin: 0 0 0.8rem;
+  border-bottom: 1px solid var(--vu-rm-border);
+  background: transparent;
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+#vu-rm-focus-nav.vu-rm-quiet {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+.vu-rm-nav-center {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 0 1rem;
-  margin-bottom: 1.2rem;
-  border-bottom: 1px solid var(--vu-rm-border);
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .vu-rm-nav-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 15px;
-  min-height: 40px;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 13px;
+  min-height: 36px;
   border-radius: 9999px;
   text-decoration: none;
-  font: 600 13px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+  font: 600 12.5px/1 'Plus Jakarta Sans', system-ui, sans-serif;
   color: var(--vu-rm-text);
   background: var(--vu-rm-surface);
   border: 1px solid var(--vu-rm-border);
   cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition: border-color 180ms ease, transform 180ms ease;
 }
 .vu-rm-nav-btn:hover {
@@ -72,6 +96,24 @@ nav.topbar {
 .vu-rm-nav-btn:focus-visible {
   outline: 2px solid var(--vu-rm-gold);
   outline-offset: 2px;
+}
+
+.vu-rm-nav-ico {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.vu-rm-nav-wn {
+  color: var(--vu-rm-gold);
+  border-color: rgba(245, 197, 66, 0.34);
+  font-size: 11.5px;
+  padding: 7px 11px;
+}
+html[data-vu-rm-theme="paper"] .vu-rm-nav-wn {
+  color: #92400e;
+  border-color: rgba(180, 83, 9, 0.35);
 }
 
 /* Smooth Ambient Reading Themes */
@@ -147,7 +189,7 @@ html[data-vu-rm-theme="zen"] .subtitle {
   transition: width 80ms linear;
 }
 
-/* Sticky 3-Mode Control Bar */
+/* Sticky 3-Mode Control Bar (auto-fades gently on deep downward scroll too) */
 #vu-rm-bar {
   position: sticky;
   top: 10px;
@@ -165,6 +207,13 @@ html[data-vu-rm-theme="zen"] .subtitle {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+#vu-rm-bar.vu-rm-quiet {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
 }
 
 .vu-rm-tabs {
@@ -363,6 +412,8 @@ article p {
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   #vu-rm-progress,
+  #vu-rm-focus-nav,
+  #vu-rm-bar,
   .vu-rm-tab,
   .vu-rm-pill-btn,
   .vu-rm-nav-btn {
@@ -376,6 +427,16 @@ article p {
 
 /* Small screens */
 @media (max-width: 560px) {
+  .vu-rm-nav-btn {
+    padding: 6px 10px;
+    font-size: 11.5px;
+    min-height: 34px;
+  }
+  .vu-rm-nav-ico {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
   #vu-rm-bar {
     border-radius: 14px;
     padding: 7px 8px;
