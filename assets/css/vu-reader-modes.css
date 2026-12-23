@@ -33,6 +33,15 @@
 #vu-perch-quip,
 #vu-ai-orb-quip,
 #vu-ai-chat-modal,
+#vu-pinned-search-orb,
+#vu-scroll-mitthu-orb,
+#vu-dock-luck,
+#vu-dock-banter,
+#vu-pulse-whisper,
+#vu-parrot-chirp,
+.vu-parrot-speech,
+.vu-parrot-bubble,
+.vu-orb-treat,
 nav.topbar {
   opacity: 0 !important;
   visibility: hidden !important;
